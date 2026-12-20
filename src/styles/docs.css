@@ -1,0 +1,48 @@
+/* Starlight theme in the oxigram palette (see global.css for the landing page). */
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+	--sl-font: 'Space Grotesk Variable', system-ui, sans-serif;
+	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+	/* Dark (Starlight's default): Iron with Ember */
+	--sl-color-accent-low: #3d1c0c;
+	--sl-color-accent: #f07a3a;
+	--sl-color-accent-high: #fbd5bd;
+	--sl-color-white: #f4efe9;
+	--sl-color-gray-1: #e8dfd5;
+	--sl-color-gray-2: #cbbfb3;
+	--sl-color-gray-3: #a39588;
+	--sl-color-gray-4: #6e6056;
+	--sl-color-gray-5: #3a2f27;
+	--sl-color-gray-6: #231b16;
+	--sl-color-black: #1a1410;
+}
+
+:root[data-theme='light'] {
+	/* Light: Paper with Oxide */
+	--sl-color-accent-low: #f3d6c4;
+	--sl-color-accent: #b7410e;
+	--sl-color-accent-high: #6e2508;
+	--sl-color-white: #1a1410;
+	--sl-color-gray-1: #2c231d;
+	--sl-color-gray-2: #3d322a;
+	--sl-color-gray-3: #5c4f45;
+	--sl-color-gray-4: #8a7b6e;
+	--sl-color-gray-5: #cbbfb3;
+	--sl-color-gray-6: #e8dfd5;
+	--sl-color-gray-7: #efe8e0;
+	--sl-color-black: #f4efe9;
+}
+
+.site-title {
+	font-weight: 700;
+	letter-spacing: -0.04em;
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3 {
+	letter-spacing: -0.02em;
+}

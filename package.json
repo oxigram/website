@@ -15,9 +15,12 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/starlight": "^0.43.3",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "starlight-pydocs": "^0.5.1"
   },
   "devDependencies": {
     "cf": "^1.2.0"

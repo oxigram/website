@@ -1,0 +1,96 @@
+---
+title: Getting started
+description: Install oxigram and run your first Telegram bot.
+---
+
+oxigram is a Telegram client library for Python. Its API is Pyrogram's: if you have written a
+Pyrogram bot, you already know how to use it. The MTProto layer (authorization, encryption,
+serialization, the update stream) is [grammers](https://codeberg.org/Lonami/grammers), compiled
+into a native extension.
+
+## Install
+
+oxigram needs Python 3.11 or newer. PyPI has prebuilt wheels for Linux, macOS and Windows.
+
+```sh
+pip install oxigram
+```
+
+:::caution
+oxigram also installs packages named `pyrogram` and `hydrogram`, so that existing bots keep
+working. Uninstall the real ones first, or only one of them will win the import:
+
+```sh
+pip uninstall pyrogram hydrogram
+```
+:::
+
+## Credentials
+
+Every client needs an `api_id` and `api_hash` from [my.telegram.org](https://my.telegram.org).
+A bot also needs a token from [@BotFather](https://t.me/BotFather).
+
+```sh
+export TELEGRAM_API_ID=12345
+export TELEGRAM_API_HASH=0123456789abcdef0123456789abcdef
+export TELEGRAM_BOT_TOKEN=123456:AA...
+```
+
+## Your first bot
+
+```python title="bot.py"
+import os
+
+from oxigram import Client, filters
+
+app = Client(
+    "my_bot",
+    api_id=int(os.environ["TELEGRAM_API_ID"]),
+    api_hash=os.environ["TELEGRAM_API_HASH"],
+    bot_token=os.environ["TELEGRAM_BOT_TOKEN"],
+)
+
+
+@app.on_message(filters.command("start"))
+async def start(client, message):
+    await message.reply_text("Hi!")
+
+
+app.run()
+```
+
+```sh
+python bot.py
+```
+
+The first run signs in and writes `my_bot.session` next to the script. Later runs reuse it.
+
+## Sessions
+
+The session file uses Pyrogram's own sqlite layout, so a session created by Pyrogram works in
+oxigram without logging in again, and the other way around. Pass `session_string=` or
+`in_memory=True` to keep the session in memory instead.
+
+oxigram adds two tables of its own to the file so that a restarted client catches up on the
+updates it missed. Pyrogram ignores them.
+
+## With or without `await`
+
+As in Pyrogram, every method works in both styles. Inside an `async` handler, `await` it. In a
+plain script, call it directly:
+
+```python
+from oxigram import Client
+
+app = Client("my_account", api_id=..., api_hash=...)
+
+with app:
+    me = app.get_me()
+    app.send_message("me", f"Hello from {me.first_name}")
+```
+
+## Next steps
+
+- [Coming from Pyrogram](/docs/coming-from-pyrogram/) if you have an existing bot.
+- [Handlers and filters](/docs/handlers/) for how updates reach your code.
+- The [API reference](/docs/api/oxigram/) for every method and type.

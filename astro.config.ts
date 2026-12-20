@@ -1,13 +1,111 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+import starlight from '@astrojs/starlight';
+import starlightPydocs, { pydocsSidebarGroup } from 'starlight-pydocs';
+
+// The API reference is read from the Griffe dump that oxigram's release
+// workflow attaches to each GitHub release, so it matches what's on PyPI.
+// The latest release is used unless OXIGRAM_RELEASE names a tag.
+// Set OXIGRAM_SRC to a checkout's `python/` directory to document unreleased
+// code instead, e.g. OXIGRAM_SRC=../oxigram/python bunx cf dev
+const repo = 'oxigram/oxigram';
+
+async function latestRelease(): Promise<string> {
+	const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+		headers: {
+			accept: 'application/vnd.github+json',
+			...(process.env.GITHUB_TOKEN && { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+		},
+	});
+	if (!res.ok) throw new Error(`Can't find oxigram's latest release: GitHub answered ${res.status}`);
+	return ((await res.json()) as { tag_name: string }).tag_name;
+}
+
+async function apiSource() {
+	const src = process.env.OXIGRAM_SRC;
+	if (src) {
+		return {
+			search: [src],
+			// The same extension the release workflow passes to `griffe dump`.
+			extensions: [`${src}/../scripts/griffe_client_methods.py`],
+			sourceLink: { host: 'github', repo, ref: 'master', root: `${src}/..` },
+		} as const;
+	}
+	const tag = process.env.OXIGRAM_RELEASE || (await latestRelease());
+	return {
+		source: { url: `https://github.com/${repo}/releases/download/${tag}/oxigram-api.json` },
+		// The dump's relative file paths start at the repository root, where
+		// the release workflow runs griffe.
+		sourceLink: { host: 'github', repo, ref: tag },
+	} as const;
+}
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://oxigram.dev',
-  // The site is fully prerendered: no sessions, so the adapter skips its SESSION KV binding.
-  session: false,
-  adapter: cloudflare({
-    // No runtime image transforms, so the adapter skips its IMAGES binding.
-    imageService: 'passthrough',
-  }),
+	site: 'https://oxigram.dev',
+	// The site is fully prerendered: no sessions, so the adapter skips its SESSION KV binding.
+	session: false,
+	adapter: cloudflare({
+		// No runtime image transforms, so the adapter skips its IMAGES binding.
+		imageService: 'passthrough',
+		// Every page is static. starlight-pydocs reads its dump from disk while
+		// prerendering, which needs Node rather than workerd.
+		prerenderEnvironment: 'node',
+	}),
+	integrations: [
+		starlight({
+			title: 'oxigram',
+			description: 'Documentation for oxigram, a Pyrogram-compatible Telegram client with a native Rust core.',
+			logo: { src: './src/assets/mark.svg', alt: '' },
+			favicon: '/favicon.svg',
+			social: [
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/oxigram/oxigram' },
+			],
+			editLink: { baseUrl: 'https://github.com/oxigram/website/edit/master/' },
+			customCss: ['./src/styles/docs.css'],
+			plugins: [
+				starlightPydocs({
+					packages: [
+						{
+							name: 'oxigram',
+							label: 'API reference',
+							base: 'docs/api/oxigram',
+							docstringStyle: 'google',
+							...(await apiSource()),
+							members: {
+								// Implementation modules that aren't part of the public API.
+								exclude: [
+									'oxigram.bridge',
+									'oxigram.dispatcher',
+									'oxigram.srp',
+									'oxigram.rpc_error',
+									'oxigram.session_string',
+									'oxigram.client.legacy',
+									'oxigram.client.base',
+									'oxigram.client.decorators',
+									'oxigram.client.methods',
+									'oxigram.client.methods.**',
+									'oxigram.raw.core',
+									'oxigram.raw.lazy',
+								],
+							},
+						},
+					],
+				}),
+			],
+			sidebar: [
+				{
+					label: 'Guides',
+					items: [
+						{ label: 'Getting started', slug: 'docs' },
+						{ label: 'Coming from Pyrogram', slug: 'docs/coming-from-pyrogram' },
+						{ label: 'Handlers and filters', slug: 'docs/handlers' },
+						{ label: 'New in oxigram', slug: 'docs/new-in-oxigram' },
+						{ label: 'Known divergences', slug: 'docs/divergences' },
+					],
+				},
+				pydocsSidebarGroup,
+			],
+		}),
+	],
 });
