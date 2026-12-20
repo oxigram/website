@@ -1,0 +1,46 @@
+---
+// The bound methods of oxigram's types, by type, each linking to its page
+// (Pyrogram's "Bound methods").
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { summaryHtml } from '../../../lib/api';
+import { boundMethodHref, loadBoundMethods } from '../../../lib/bound-methods';
+
+const { types } = await loadBoundMethods();
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Bound methods',
+		description: 'Shortcuts on messages, chats, users and other objects for the client methods that act on them.',
+	}}
+	headings={types.map(({ type }) => ({ depth: 2, slug: type, text: type }))}
+>
+	<p>
+		Objects you receive from Telegram know the client they came from. Their bound methods call
+		a <a href="/docs/client/">Client method</a> with the object's own ids filled in:
+		<code>message.reply_text("Hi")</code> is <code>client.send_message(message.chat.id, "Hi")</code>
+		as a reply. Like client methods, they work with or without <code>await</code>.
+	</p>
+	{
+		types.map(({ type, doc, methods }) => (
+			<>
+				<h2 id={type}>{type}</h2>
+				<p set:html={summaryHtml(doc)} />
+				<table class="api-methods">
+					<tbody>
+						{methods.map((method) => (
+							<tr>
+								<td>
+									<a href={boundMethodHref(method.slug)}>
+										<code>{method.name}()</code>
+									</a>
+								</td>
+								<td set:html={summaryHtml(method.doc)} />
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</>
+		))
+	}
+</StarlightPage>

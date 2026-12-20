@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import starlightPydocs, { pydocsSidebarGroup } from 'starlight-pydocs';
 import lucode from 'lucode-starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
+import { boundMethodTypes } from './src/data/bound-methods';
 import { methodCategories } from './src/data/client-methods';
 
 // The API reference is read from the Griffe dump that oxigram's release
@@ -143,6 +144,18 @@ export default defineConfig({
 							label,
 							collapsed: true,
 							items: methods.map((name) => ({ label: name, link: `/docs/client/${name}/` })),
+						})),
+					],
+				},
+				{
+					// One page per bound method (src/pages/docs/bound-methods/), by type.
+					label: 'Bound methods',
+					items: [
+						{ label: 'Overview', link: '/docs/bound-methods/' },
+						...boundMethodTypes.map(({ name: type, methods }) => ({
+							label: type,
+							collapsed: true,
+							items: methods.map((name) => ({ label: name, link: `/docs/bound-methods/${type}.${name}/` })),
 						})),
 					],
 				},

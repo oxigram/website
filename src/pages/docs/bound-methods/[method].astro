@@ -1,0 +1,23 @@
+---
+// One page per bound method of a type (`Message.reply_text`), like Pyrogram's
+// docs had, rendered from the API model (src/lib/bound-methods.ts).
+import MethodPage from '../../../components/MethodPage.astro';
+import { loadBoundMethods, type BoundMethod } from '../../../lib/bound-methods';
+
+export async function getStaticPaths() {
+	const { methods } = await loadBoundMethods();
+	return methods.map((method) => ({ params: { method: method.slug }, props: { method } }));
+}
+
+interface Props {
+	method: BoundMethod;
+}
+
+const { method } = Astro.props;
+const { scope } = await loadBoundMethods();
+---
+
+<MethodPage doc={method.doc} scope={scope} title={`${method.type}.${method.name}()`}>
+	A bound method of <a href={`/docs/bound-methods/#${method.type}`}><code>{method.type}</code></a>, one of the
+	<a href="/docs/bound-methods/">bound methods</a>.
+</MethodPage>
