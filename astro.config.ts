@@ -51,7 +51,6 @@ export default defineConfig({
 		starlight({
 			title: 'oxigram',
 			description: 'Documentation for oxigram, a Pyrogram-compatible Telegram client library with a native Rust core.',
-			logo: { src: './src/assets/mark.svg', alt: '' },
 			favicon: '/favicon.svg',
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/oxigram/oxigram' },
@@ -61,10 +60,12 @@ export default defineConfig({
 			components: {
 				// Lucode's title with a page menu: copy/view as Markdown, open in AI chats
 				PageTitle: './src/components/PageTitle.astro',
+				// The landing page's mark and wordmark (src/components/SiteTitle.astro)
+				Header: './src/components/Header.astro',
 			},
 			plugins: [
 				lucode({
-					// PageTitle is overridden on purpose (src/components/PageTitle.astro)
+					// PageTitle and Header are overridden on purpose (src/components/)
 					warnOverrides: false,
 					navLinks: [
 						{ label: 'Docs', link: '/docs/' },

@@ -1,0 +1,21 @@
+---
+// Lucode's Header (lucode-starlight/components/overrides/Header.astro) with
+// our SiteTitle in place of its own. Lucode's Header imports its SiteTitle
+// directly, so overriding SiteTitle alone in Starlight's config does nothing.
+import LucodeHeader from 'lucode-starlight/components/overrides/Header.astro';
+import SiteTitle from './SiteTitle.astro';
+---
+
+<SiteTitle />
+<LucodeHeader />
+
+<style>
+	/* Lucode's title; ours above takes its place. */
+	:global(.site-title-wrapper > .site-title) {
+		display: none;
+	}
+	/* Lucode's menu button comes before its title, so it goes before ours. */
+	:global(.show-modal[popovertarget='drawer']) {
+		order: -1;
+	}
+</style>

@@ -61,9 +61,14 @@
 	--pyd-surface: var(--code-background);
 }
 
-.site-title {
-	font-weight: 700;
-	letter-spacing: -0.04em;
+/* The mark (src/components/Mark.astro), as on the landing page (global.css) */
+:root[data-theme='light'] {
+	--mark-tile: #b7410e;
+	--mark-plane: #fff8f1;
+}
+:root[data-theme='dark'] {
+	--mark-tile: #d9581a;
+	--mark-plane: #1a1410;
 }
 
 /* /docs/client/ and /docs/bound-methods/: method tables, a name column and its summary */
