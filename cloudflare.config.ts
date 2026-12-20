@@ -1,5 +1,4 @@
-import { bindings, defineConfig } from 'cf/config';
-import * as entrypoint from '@astrojs/cloudflare/entrypoints/server' with { type: 'cf-worker' };
+import { defineConfig } from 'cf/config';
 
 export default defineConfig({
 	// Amano LLC, the account that owns the oxigram.dev zone
@@ -7,11 +6,11 @@ export default defineConfig({
 	worker: {
 		name: 'oxigram-website',
 		compatibilityDate: '2026-12-16',
-		compatibilityFlags: ['global_fetch_strictly_public'],
-		entrypoint,
 		domains: ['oxigram.dev'],
-		env: {
-			ASSETS: bindings.assets(),
+		// No entrypoint: the Worker only serves the static site in dist/.
+		assets: {
+			// Unmatched URLs get the 404.html that Starlight builds.
+			notFoundHandling: '404-page',
 		},
 		observability: {
 			enabled: true,

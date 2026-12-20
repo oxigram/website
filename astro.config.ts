@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import cloudflare from '@astrojs/cloudflare';
 import starlight from '@astrojs/starlight';
 import starlightPydocs from 'starlight-pydocs';
 import lucode from 'lucode-starlight';
@@ -11,7 +10,7 @@ import { methodCategories } from './src/data/client-methods';
 // workflow attaches to each GitHub release, so it matches what's on PyPI.
 // The latest release is used unless OXIGRAM_RELEASE names a tag.
 // Set OXIGRAM_SRC to a checkout's `python/` directory to document unreleased
-// code instead, e.g. OXIGRAM_SRC=../oxigram/python bunx cf dev
+// code instead, e.g. OXIGRAM_SRC=../oxigram/python bun run dev
 const repo = 'oxigram/oxigram';
 
 // Read from the redirect of /releases/latest rather than the GitHub API,
@@ -48,15 +47,6 @@ async function apiSource() {
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://oxigram.dev',
-	// The site is fully prerendered: no sessions, so the adapter skips its SESSION KV binding.
-	session: false,
-	adapter: cloudflare({
-		// No runtime image transforms, so the adapter skips its IMAGES binding.
-		imageService: 'passthrough',
-		// Every page is static. starlight-pydocs reads its dump from disk while
-		// prerendering, which needs Node rather than workerd.
-		prerenderEnvironment: 'node',
-	}),
 	integrations: [
 		starlight({
 			title: 'oxigram',
