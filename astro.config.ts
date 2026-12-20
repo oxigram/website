@@ -11,15 +11,16 @@ import lucode from 'lucode-starlight';
 // code instead, e.g. OXIGRAM_SRC=../oxigram/python bunx cf dev
 const repo = 'oxigram/oxigram';
 
+// Read from the redirect of /releases/latest rather than the GitHub API,
+// which rate-limits unauthenticated builds on shared machines.
 async function latestRelease(): Promise<string> {
-	const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-		headers: {
-			accept: 'application/vnd.github+json',
-			...(process.env.GITHUB_TOKEN && { authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
-		},
+	const res = await fetch(`https://github.com/${repo}/releases/latest`, {
+		method: 'HEAD',
+		redirect: 'manual',
 	});
-	if (!res.ok) throw new Error(`Can't find oxigram's latest release: GitHub answered ${res.status}`);
-	return ((await res.json()) as { tag_name: string }).tag_name;
+	const tag = res.headers.get('location')?.match(/\/releases\/tag\/([^/?#]+)$/)?.[1];
+	if (!tag) throw new Error(`Can't find oxigram's latest release (GitHub answered ${res.status})`);
+	return decodeURIComponent(tag);
 }
 
 async function apiSource() {
