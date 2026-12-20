@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import sitemap from '@astrojs/sitemap';
 import starlightPydocs from 'starlight-pydocs';
 import lucode from 'lucode-starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
@@ -48,10 +49,21 @@ async function apiSource() {
 export default defineConfig({
 	site: 'https://oxigram.dev',
 	integrations: [
+		// Starlight adds this itself when it's missing; it's here to leave out
+		// the generated module pages under /docs/api/, which src/middleware.ts
+		// marks noindex: each object they hold has a page of its own.
+		sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/docs/api/') }),
 		starlight({
 			title: 'oxigram',
 			description: 'Documentation for oxigram, a Pyrogram-compatible Telegram client library with a native Rust core.',
 			favicon: '/favicon.svg',
+			// The link preview for every docs page (public/og.png, 1200×630).
+			head: [
+				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://oxigram.dev/og.png' } },
+				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'oxigram: the Pyrogram API, rebuilt in Rust' } },
+			],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/oxigram/oxigram' },
 			],

@@ -7,8 +7,9 @@
 //
 // starlight-pydocs still generates its module pages under /docs/api/oxigram/,
 // the model the site's pages render from. Only what has no page here (the raw
-// API) is still linked there, and they are kept out of the search index so
-// search finds each object on its own page.
+// API) is still linked there, and they are kept out of the search index, and
+// out of search engines (noindex here, and out of the sitemap in
+// astro.config.ts), so search finds each object on its own page.
 import { defineMiddleware } from 'astro:middleware';
 import { loadLinks } from './lib/links';
 
@@ -20,7 +21,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (!response.headers.get('content-type')?.startsWith('text/html')) return response;
 
 	let html = await response.text();
-	if (context.url.pathname.startsWith('/docs/api/')) html = html.replace(/ data-pagefind-body(?:="")?/g, '');
+	if (context.url.pathname.startsWith('/docs/api/')) {
+		html = html.replace(/ data-pagefind-body(?:="")?/g, '');
+		html = html.replace('</head>', '<meta name="robots" content="noindex, follow"></head>');
+	}
 	if (!html.includes('href="/docs/api/oxigram/')) return new Response(html, response);
 	const resolve = await loadLinks();
 	const rewritten = html.replace(REFERENCE_LINK, (link, path: string) => {
