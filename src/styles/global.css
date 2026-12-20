@@ -1,0 +1,161 @@
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* Brand palette from the oxigram logo sheet */
+:root {
+	--oxide: #b7410e;
+	--oxide-deep: #8a300a;
+	--ember: #f07a3a;
+	--iron: #1a1410;
+	--paper: #f4efe9;
+	--sand: #e8dfd5;
+	--rule: #d6cbbf;
+	--muted: #5c4f45;
+	--cream: #fff8f1;
+
+	--bg: var(--paper);
+	--surface: #ffffff;
+	--surface-2: var(--sand);
+	--text: var(--iron);
+	--text-muted: var(--muted);
+	--accent: var(--oxide);
+	--accent-hover: var(--oxide-deep);
+	--border: var(--rule);
+	--mark-tile: var(--oxide);
+	--mark-plane: var(--cream);
+
+	--code-bg: var(--iron);
+	--code-fg: #eae2d8;
+
+	--font-sans: 'Space Grotesk Variable', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+	--measure: 68rem;
+
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: var(--iron);
+		--surface: #231b16;
+		--surface-2: #2c231d;
+		--text: var(--paper);
+		--text-muted: #b3a597;
+		--accent: var(--ember);
+		--accent-hover: #f59a66;
+		--border: #3a2f27;
+		--mark-tile: #d9581a;
+		--mark-plane: var(--iron);
+		--code-bg: #120e0b;
+	}
+}
+
+/* Shiki css-variables theme, tuned to the palette */
+:root {
+	--astro-code-foreground: var(--code-fg);
+	--astro-code-background: var(--code-bg);
+	--astro-code-token-keyword: #f07a3a;
+	--astro-code-token-function: #f2c79a;
+	--astro-code-token-string: #c3d29b;
+	--astro-code-token-string-expression: #c3d29b;
+	--astro-code-token-constant: #e8a87c;
+	--astro-code-token-parameter: #eae2d8;
+	--astro-code-token-comment: #8a7b6e;
+	--astro-code-token-punctuation: #b3a597;
+	--astro-code-token-link: #f07a3a;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--accent);
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+}
+a:hover {
+	color: var(--accent-hover);
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+code,
+pre,
+kbd {
+	font-family: var(--font-mono);
+	font-size: 0.9em;
+}
+
+:not(pre) > code {
+	background: var(--surface-2);
+	padding: 0.1em 0.35em;
+	border-radius: 4px;
+}
+
+pre {
+	margin: 0;
+	overflow-x: auto;
+	line-height: 1.65;
+	tab-size: 4;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+.wrap {
+	width: min(100% - 3rem, var(--measure));
+	margin-inline: auto;
+}
+
+.eyebrow {
+	margin: 0 0 1rem;
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}

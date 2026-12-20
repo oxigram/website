@@ -1,0 +1,494 @@
+---
+import { Code } from 'astro:components';
+import Mark from '../components/Mark.astro';
+import '../styles/global.css';
+
+const repo = 'https://github.com/oxigram/oxigram';
+const pypi = 'https://pypi.org/project/oxigram/';
+const grammers = 'https://codeberg.org/Lonami/grammers';
+
+const title = 'oxigram: the Pyrogram API, rebuilt in Rust';
+const description =
+	'A Pyrogram-compatible Telegram client for Python with a native Rust core, powered by grammers. Existing Pyrogram and Hydrogram bots run unchanged.';
+
+const echoBot = `from oxigram import Client, filters
+
+app = Client("echo_bot", api_id=..., api_hash=..., bot_token="...")
+
+
+@app.on_message(filters.command("start"))
+async def start(client, message):
+    await message.reply_text("Hi!")
+
+
+app.run()`;
+
+const migrate = `- from pyrogram import Client, filters
++ from oxigram import Client, filters`;
+
+const compat = [
+	{
+		title: 'Your imports keep working',
+		body: 'oxigram also installs <code>pyrogram</code> and <code>hydrogram</code> packages, so bots written for Pyrogram 2.0.106 or Hydrogram run without touching an import.',
+	},
+	{
+		title: 'Your sessions keep working',
+		body: 'It reads and writes Pyrogram’s own <code>.session</code> files. An existing bot or user session works as is, with no new login.',
+	},
+	{
+		title: 'The shims stay frozen',
+		body: 'A <code>pyrogram.Client</code> keeps seeing messages the way Pyrogram did. New features only reach clients created from <code>oxigram</code>.',
+	},
+];
+
+const extras = [
+	['Forum topics', 'create, edit, close and list topics; replies stay in their topic'],
+	['Stories', 'post, edit, pin, albums, areas, viewers, reactions and story updates'],
+	['Reactions', 'custom emoji, multiple reactions, and reaction update handlers'],
+	['Replies', '<code>reply_parameters</code> for cross-chat replies and quotes'],
+	['Formatting', 'expandable blockquotes and date entities, read back through <code>.html</code>'],
+	['Keyboards', 'copy-text buttons, and requesting users or chats from a keyboard'],
+	['Link previews', '<code>link_preview_options</code> and captions above media'],
+	['Raw API', 'every constructor of TL layer 233 under <code>oxigram.raw</code>'],
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="canonical" href={Astro.site} />
+		<meta name="theme-color" content="#f4efe9" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#1a1410" media="(prefers-color-scheme: dark)" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={Astro.site} />
+		<meta name="generator" content={Astro.generator} />
+	</head>
+	<body>
+		<header class="site-header wrap">
+			<a class="brand" href="/" aria-label="oxigram home">
+				<Mark size={30} />
+				<span class="wordmark"><span class="oxi">oxi</span>gram</span>
+			</a>
+			<nav aria-label="Project links">
+				<a href={`${repo}#readme`}>Docs</a>
+				<a href={pypi}>PyPI</a>
+				<a href={repo}>GitHub</a>
+			</nav>
+		</header>
+
+		<main>
+			<section class="hero wrap">
+				<p class="eyebrow">Telegram client for Python · v0.1.0 · alpha</p>
+				<h1>The Pyrogram API you know, rebuilt in&nbsp;Rust.</h1>
+				<p class="lede">
+					oxigram runs the MTProto layer (authorization, encryption, serialization, the update
+					stream) in a native core built on <a href={grammers}>grammers</a>. The Pyrogram API on
+					top of it is plain Python, and existing bots run unchanged.
+				</p>
+
+				<div class="install">
+					<pre id="install-cmd"><span class="prompt" aria-hidden="true">$ </span>pip install oxigram</pre>
+					<button type="button" class="copy" data-copy="pip install oxigram">
+						<span class="copy-label">Copy</span>
+					</button>
+				</div>
+				<p class="req">Python 3.11+. Prebuilt wheels for Linux, macOS and Windows.</p>
+			</section>
+
+			<section class="example wrap" aria-labelledby="example-title">
+				<div class="code-card">
+					<div class="code-head">
+						<span id="example-title">echo_bot.py</span>
+					</div>
+					<Code code={echoBot} lang="python" theme="css-variables" />
+				</div>
+			</section>
+
+			<section class="compat wrap" aria-labelledby="compat-title">
+				<p class="eyebrow">Coming from Pyrogram or Hydrogram</p>
+				<h2 id="compat-title">Moving a bot over is one line, and optional.</h2>
+				<div class="compat-grid">
+					{
+						compat.map((item) => (
+							<article>
+								<h3>{item.title}</h3>
+								<p set:html={item.body} />
+							</article>
+						))
+					}
+				</div>
+				<div class="code-card small">
+					<Code code={migrate} lang="diff" theme="css-variables" />
+				</div>
+				<p class="note">
+					Uninstall Pyrogram and Hydrogram first: oxigram ships packages with the same names. The
+					few places where behavior differs are listed in the <a
+						href={`${repo}#known-divergences-from-pyrogram`}>README</a
+					>.
+				</p>
+			</section>
+
+			<section class="layers wrap" aria-labelledby="layers-title">
+				<p class="eyebrow">How it’s built</p>
+				<h2 id="layers-title">Two layers, one import.</h2>
+				<ol class="stack">
+					<li>
+						<span class="layer-tag">Python</span>
+						<div>
+							<strong>oxigram</strong>
+							<p>
+								<code>Client</code>, types, filters, handlers, the dispatcher and the parse-mode parser.
+								Sync and async, like Pyrogram.
+							</p>
+						</div>
+					</li>
+					<li>
+						<span class="layer-tag rust">Rust</span>
+						<div>
+							<strong>oxigram-core</strong>
+							<p>
+								A PyO3 extension on grammers and tokio: MTProto, sessions, file ids, uploads and
+								the update stream.
+							</p>
+						</div>
+					</li>
+				</ol>
+			</section>
+
+			<section class="extras wrap" aria-labelledby="extras-title">
+				<p class="eyebrow">Past Pyrogram 2.0.106</p>
+				<h2 id="extras-title">What’s new when you import <code>oxigram</code>.</h2>
+				<dl class="extras-list">
+					{
+						extras.map(([name, desc]) => (
+							<div>
+								<dt>{name}</dt>
+								<dd set:html={desc} />
+							</div>
+						))
+					}
+				</dl>
+			</section>
+		</main>
+
+		<footer class="site-footer">
+			<div class="wrap footer-inner">
+				<div class="brand small">
+					<Mark size={20} />
+					<span>oxigram</span>
+				</div>
+				<p>
+					MIT or Apache-2.0. Built on <a href={grammers}>grammers</a>. Not affiliated with Telegram
+					or Pyrogram.
+				</p>
+				<nav aria-label="Footer links">
+					<a href={repo}>GitHub</a>
+					<a href={`${repo}/issues`}>Issues</a>
+					<a href={pypi}>PyPI</a>
+				</nav>
+			</div>
+		</footer>
+
+		<script>
+			for (const btn of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+				const label = btn.querySelector('.copy-label');
+				btn.addEventListener('click', async () => {
+					try {
+						await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+						if (label) label.textContent = 'Copied';
+					} catch {
+						if (label) label.textContent = 'Press Ctrl+C';
+					}
+					setTimeout(() => label && (label.textContent = 'Copy'), 1600);
+				});
+			}
+		</script>
+	</body>
+</html>
+
+<style>
+	/* Header */
+	.site-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-block: 1.5rem;
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--text);
+		text-decoration: none;
+	}
+	.wordmark {
+		font-size: 1.375rem;
+		font-weight: 700;
+		letter-spacing: -0.05em;
+	}
+	.oxi {
+		color: var(--accent);
+	}
+	.site-header nav {
+		display: flex;
+		gap: 1.5rem;
+		font-size: 0.9375rem;
+	}
+	.site-header nav a {
+		color: var(--text-muted);
+		text-decoration: none;
+	}
+	.site-header nav a:hover {
+		color: var(--text);
+	}
+
+	/* Hero */
+	.hero {
+		padding-block: clamp(3rem, 9vw, 6.5rem) 2.5rem;
+	}
+	h1 {
+		margin: 0;
+		max-width: 16ch;
+		font-size: clamp(2.5rem, 6.5vw, 4.5rem);
+		font-weight: 700;
+		letter-spacing: -0.045em;
+	}
+	.lede {
+		max-width: 38rem;
+		margin: 1.5rem 0 2.25rem;
+		font-size: 1.1875rem;
+		color: var(--text-muted);
+	}
+	.install {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.45rem 0.45rem 0.45rem 1.1rem;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+	}
+	.install pre {
+		font-size: 0.9375rem;
+	}
+	.prompt {
+		color: var(--text-muted);
+		user-select: none;
+	}
+	.copy {
+		font: inherit;
+		font-size: 0.8125rem;
+		padding: 0.4rem 0.8rem;
+		color: var(--text-muted);
+		background: var(--surface-2);
+		border: 0;
+		border-radius: 8px;
+		cursor: pointer;
+		min-width: 4.5rem;
+	}
+	.copy:hover {
+		color: var(--text);
+	}
+	.req {
+		margin: 0.85rem 0 0;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+
+	/* Code cards */
+	.code-card {
+		background: var(--code-bg);
+		border-radius: 16px;
+		overflow: hidden;
+	}
+	.code-head {
+		padding: 0.8rem 1.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: #8a7b6e;
+		border-bottom: 1px solid #2c231d;
+	}
+	.code-card :global(pre.astro-code) {
+		padding: 1.25rem 1.5rem 1.5rem;
+		font-size: 0.9rem;
+	}
+	.code-card.small :global(pre.astro-code) {
+		padding: 1rem 1.5rem;
+	}
+	.example {
+		padding-bottom: clamp(4rem, 10vw, 7rem);
+	}
+
+	/* Sections */
+	section h2 {
+		margin: 0 0 2rem;
+		max-width: 24ch;
+		font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+		font-weight: 700;
+	}
+	.compat,
+	.layers,
+	.extras {
+		padding-block: clamp(3.5rem, 8vw, 5.5rem);
+		border-top: 1px solid var(--border);
+	}
+
+	.compat-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+		gap: 1.5rem 2.5rem;
+		margin-bottom: 2rem;
+	}
+	h3 {
+		margin: 0 0 0.5rem;
+		font-size: 1.125rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+	}
+	.compat-grid p {
+		margin: 0;
+		color: var(--text-muted);
+	}
+	.note {
+		margin: 1rem 0 0;
+		font-size: 0.9375rem;
+		color: var(--text-muted);
+	}
+
+	/* Layers */
+	.stack {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.75rem;
+		max-width: 44rem;
+	}
+	.stack li {
+		display: flex;
+		gap: 1.25rem;
+		align-items: flex-start;
+		padding: 1.25rem 1.5rem;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 14px;
+	}
+	.stack strong {
+		font-family: var(--font-mono);
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+	.stack p {
+		margin: 0.25rem 0 0;
+		color: var(--text-muted);
+	}
+	.layer-tag {
+		flex: none;
+		width: 4.25rem;
+		margin-top: 0.15rem;
+		padding: 0.2rem 0;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		text-align: center;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		border-radius: 6px;
+		background: var(--surface-2);
+		color: var(--text-muted);
+	}
+	.layer-tag.rust {
+		background: var(--mark-tile);
+		color: var(--cream);
+	}
+
+	/* Extras */
+	.extras h2 code {
+		font-size: 0.85em;
+		background: none;
+		padding: 0;
+		color: var(--accent);
+	}
+	.extras-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
+		gap: 0;
+		margin: 0;
+		border-top: 1px solid var(--border);
+	}
+	.extras-list > div {
+		display: grid;
+		grid-template-columns: 8.5rem 1fr;
+		gap: 1rem;
+		padding: 1rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.extras-list > div:nth-child(odd) {
+		padding-right: 2rem;
+	}
+	dt {
+		font-weight: 600;
+	}
+	dd {
+		margin: 0;
+		color: var(--text-muted);
+		font-size: 0.9688rem;
+	}
+	@media (max-width: 40rem) {
+		.extras-list > div {
+			grid-template-columns: 1fr;
+			gap: 0.15rem;
+		}
+	}
+
+	/* Footer */
+	.site-footer {
+		border-top: 1px solid var(--border);
+		padding-block: 2rem 3rem;
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+	.footer-inner {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1rem 2rem;
+	}
+	.footer-inner p {
+		margin: 0;
+		flex: 1 1 20rem;
+	}
+	.brand.small {
+		font-weight: 700;
+		letter-spacing: -0.04em;
+		font-size: 1rem;
+	}
+	.footer-inner nav {
+		display: flex;
+		gap: 1.25rem;
+	}
+	.footer-inner nav a {
+		color: var(--text-muted);
+	}
+	.footer-inner nav a:hover {
+		color: var(--text);
+	}
+
+	@media (max-width: 30rem) {
+		.site-header nav {
+			gap: 1rem;
+		}
+		.install {
+			display: flex;
+		}
+		.install pre {
+			flex: 1;
+		}
+	}
+</style>
