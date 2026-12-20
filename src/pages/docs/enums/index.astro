@@ -1,0 +1,37 @@
+---
+// Every enumeration, each linking to its page.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { summaryHtml } from '../../../lib/api';
+import { enumHref, loadEnums } from '../../../lib/enums';
+
+const { enums } = await loadEnums();
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Enums',
+		description: 'The enumerations of oxigram.enums: chat types, parse modes, message kinds and the rest.',
+	}}
+	headings={[]}
+>
+	<p>
+		Every enum is importable from <code>oxigram.enums</code>, with the same names and string values
+		as Pyrogram's. Each has its own page listing its members.
+	</p>
+	<table class="api-methods">
+		<tbody>
+			{
+				enums.map(({ name, doc }) => (
+					<tr>
+						<td>
+							<a href={enumHref(name)}>
+								<code>{name}</code>
+							</a>
+						</td>
+						<td set:html={summaryHtml(doc)} />
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</StarlightPage>

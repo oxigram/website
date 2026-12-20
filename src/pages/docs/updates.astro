@@ -3,15 +3,20 @@
 // handler class in oxigram.handlers, documented together (src/lib/updates.ts).
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { TabItem, Tabs } from '@astrojs/starlight/components';
+import { ClassDoc } from 'starlight-pydocs/components';
 import { loadUpdates } from '../../lib/updates';
 
-const { categories } = await loadUpdates();
+const { scope, categories } = await loadUpdates();
+const handler = scope.model.objectsByPath.get('oxigram.handlers.Handler');
 const slug = (label: string) => label.toLowerCase().replace(/[^a-z]+/g, '-');
 
-const headings = categories.flatMap((category) => [
-	{ depth: 2, slug: slug(category.label), text: category.label },
-	...category.updates.map(({ decorator }) => ({ depth: 3, slug: decorator, text: `@${decorator}()` })),
-]);
+const headings = [
+	...categories.flatMap((category) => [
+		{ depth: 2, slug: slug(category.label), text: category.label },
+		...category.updates.map(({ decorator }) => ({ depth: 3, slug: decorator, text: `@${decorator}()` })),
+	]),
+	...(handler ? [{ depth: 2, slug: 'handler', text: 'Handler' }] : []),
+];
 ---
 
 <StarlightPage
@@ -34,7 +39,7 @@ const headings = categories.flatMap((category) => [
 		<code>@on_raw_update()</code> takes only <code>group</code>, and <code>@on_disconnect()</code>
 		takes neither. The function may be a coroutine function or a plain one, which runs in the
 		client's thread pool. See <a href="/docs/handlers/">Handlers and filters</a> and
-		<a href="/docs/api/oxigram/handlers/#oxigram.handlers.Handler"><code>Handler</code></a>.
+		<a href="#handler"><code>Handler</code></a>, the base of every handler class, below.
 	</p>
 	{
 		categories.map((category) => (
@@ -68,5 +73,15 @@ const headings = categories.flatMap((category) => [
 				))}
 			</>
 		))
+	}
+	{
+		handler && (
+			<>
+				<h2 id="handler">
+					<code>Handler</code>
+				</h2>
+				<ClassDoc doc={handler} scope={scope} />
+			</>
+		)
 	}
 </StarlightPage>

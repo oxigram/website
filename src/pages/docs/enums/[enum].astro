@@ -1,0 +1,58 @@
+---
+// One page per enum: its docstring, then its members as a table.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { DocstringSections, SourceLink } from 'starlight-pydocs/components';
+import { summaryHtml, summaryText } from '../../../lib/api';
+import { loadEnums, memberValue, type ApiEnum } from '../../../lib/enums';
+
+export async function getStaticPaths() {
+	const { enums } = await loadEnums();
+	return enums.map((e) => ({ params: { enum: e.name }, props: { e } }));
+}
+
+interface Props {
+	e: ApiEnum;
+}
+
+const { e } = Astro.props;
+const { scope } = await loadEnums();
+const summary = summaryText(e.doc);
+const markdownPath = Astro.url.pathname.replace(/\/$/, '') + '.md';
+---
+
+<StarlightPage
+	frontmatter={{
+		title: e.name,
+		head: [
+			{ tag: 'meta', attrs: { name: 'description', content: summary } },
+			{ tag: 'meta', attrs: { property: 'og:description', content: summary } },
+			{ tag: 'link', attrs: { rel: 'alternate', type: 'text/markdown', href: markdownPath } },
+		],
+	}}
+	headings={[{ depth: 2, slug: 'members', text: 'Members' }]}
+>
+	<div class="api-method" id={e.doc.path}>
+		<DocstringSections doc={e.doc} scope={scope} />
+		<SourceLink doc={e.doc} scope={scope} />
+	</div>
+
+	<h2 id="members">Members</h2>
+	<table class="api-methods">
+		<thead>
+			<tr><th>Member</th><th>Value</th><th>Description</th></tr>
+		</thead>
+		<tbody>
+			{
+				e.members.map((member) => (
+					<tr id={member.path}>
+						<td><code>{member.name}</code></td>
+						<td>{memberValue(member) && <code>{memberValue(member)}</code>}</td>
+						<td set:html={member.docstring ? summaryHtml(member) : ''} />
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+
+	<p class="api-method-context">One of the <a href="/docs/enums/">enums</a>.</p>
+</StarlightPage>

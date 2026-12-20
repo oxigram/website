@@ -1,0 +1,68 @@
+---
+// oxigram.errors on one page: the exceptions that steer dispatch, RPCError,
+// then every RPC error by code, each family's list collapsed.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { ObjectDoc } from 'starlight-pydocs/components';
+import { loadErrors } from '../../../lib/errors';
+
+const { scope, exceptions, rpcError, families } = await loadErrors();
+const headings = [
+	{ depth: 2, slug: 'exceptions', text: 'Exceptions' },
+	...exceptions.map((doc) => ({ depth: 3, slug: doc.path, text: doc.name })),
+	{ depth: 2, slug: 'rpc-errors', text: 'RPC errors' },
+	...families.map((f) => ({ depth: 3, slug: f.doc.path, text: `${f.code} ${f.name}` })),
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Errors',
+		description: 'The exceptions of oxigram.errors, and every RPC error Telegram can return, by code.',
+	}}
+	headings={headings}
+>
+	<p>Everything here is importable from <code>oxigram.errors</code>.</p>
+
+	<h2 id="exceptions">Exceptions</h2>
+	{exceptions.map((doc) => <ObjectDoc doc={doc} scope={scope} headingLevel={3} />)}
+
+	<h2 id="rpc-errors">RPC errors</h2>
+	<p>
+		When Telegram rejects a request, the method raises the error named for Telegram's id
+		(<code>PEER_ID_INVALID</code> is <code>PeerIdInvalid</code>), a subclass of its code's family
+		(<code>BadRequest</code> for 400), itself a subclass of <code>RPCError</code>. Catch whichever is
+		as specific as you need. An id oxigram doesn't know is raised as its family.
+	</p>
+	{rpcError && <ObjectDoc doc={rpcError} scope={scope} headingLevel={3} />}
+	{
+		families.map((family) => (
+			<section class="api-error-family">
+				<h3 id={family.doc.path}>
+					{family.code} <code>{family.name}</code>
+				</h3>
+				<p>{family.title}.</p>
+				{family.errors.length > 0 && (
+					<details>
+						<summary>
+							{family.errors.length} {family.errors.length === 1 ? 'error' : 'errors'}
+						</summary>
+						<table class="api-methods api-errors">
+							<thead>
+								<tr><th>Error</th><th>ID</th><th>Message</th></tr>
+							</thead>
+							<tbody>
+								{family.errors.map((error) => (
+									<tr id={error.path}>
+										<td><code>{error.name}</code></td>
+										<td><code>{error.id}</code></td>
+										<td>{error.message}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</details>
+				)}
+			</section>
+		))
+	}
+</StarlightPage>

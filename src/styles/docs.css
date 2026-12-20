@@ -98,7 +98,19 @@
 	margin-block-start: 0.25rem;
 }
 
-/* The API reference's landing page: where the rest of the reference lives */
-.api-reference-intro {
+/* Collapsed lists: a type's inherited members, an error family's errors */
+.sl-markdown-content details.api-inherited,
+.sl-markdown-content .api-error-family details {
+	margin-block-start: 1rem;
+}
+.sl-markdown-content details.api-inherited > summary,
+.sl-markdown-content .api-error-family summary {
+	cursor: pointer;
 	color: var(--gray-2);
+	font-weight: 600;
+}
+
+/* /docs/errors/: the ID column stays on one line */
+.sl-markdown-content table.api-errors td:nth-child(2) {
+	white-space: nowrap;
 }

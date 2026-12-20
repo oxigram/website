@@ -1,0 +1,51 @@
+---
+// oxigram.filters on one page: the ready-made filters as a table, then the
+// ones that take arguments and what makes a custom one, in full.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { ObjectDoc } from 'starlight-pydocs/components';
+import { summaryHtml } from '../../../lib/api';
+import { loadFilters } from '../../../lib/filters';
+
+const { scope, simple, parametrized, custom } = await loadFilters();
+const headings = [
+	{ depth: 2, slug: 'filters', text: 'Ready-made filters' },
+	{ depth: 2, slug: 'with-arguments', text: 'Filters with arguments' },
+	...parametrized.map((doc) => ({ depth: 3, slug: doc.path, text: doc.name })),
+	{ depth: 2, slug: 'custom', text: 'Custom filters' },
+	...custom.map((doc) => ({ depth: 3, slug: doc.path, text: doc.name })),
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Filters',
+		description: 'The filters of oxigram.filters, which pick the updates a handler receives.',
+	}}
+	headings={headings}
+>
+	<p>
+		A filter decides whether an update reaches a handler. Combine them with <code>&amp;</code>,
+		<code>|</code> and <code>~</code>: <code>filters.text &amp; ~filters.bot</code>. See
+		<a href="/docs/handlers/">Handlers and filters</a> for how they are used.
+	</p>
+
+	<h2 id="filters">Ready-made filters</h2>
+	<table class="api-methods">
+		<tbody>
+			{
+				simple.map((doc) => (
+					<tr id={doc.path}>
+						<td><code>{doc.name}</code></td>
+						<td set:html={summaryHtml(doc)} />
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+
+	<h2 id="with-arguments">Filters with arguments</h2>
+	{parametrized.map((doc) => <ObjectDoc doc={doc} scope={scope} headingLevel={3} />)}
+
+	<h2 id="custom">Custom filters</h2>
+	{custom.map((doc) => <ObjectDoc doc={doc} scope={scope} headingLevel={3} />)}
+</StarlightPage>

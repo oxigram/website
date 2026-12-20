@@ -89,7 +89,7 @@ def is_admin(_, client, message):
 admin = filters.create(is_admin)
 ```
 
-The [`filters` reference](/docs/api/oxigram/filters/) lists every built-in filter.
+[Filters](/docs/filters/) lists every built-in filter.
 
 ## Raw updates
 

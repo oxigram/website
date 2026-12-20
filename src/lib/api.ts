@@ -6,6 +6,7 @@ import { createRenderScope, type RenderScope } from 'starlight-pydocs/render';
 // starlight-pydocs renders its own `.md` pages with this, but doesn't export
 // it; an object is rendered here as a page holding only that object.
 import { renderPageMarkdown } from '../../node_modules/starlight-pydocs/lib/markdown-doc.ts';
+import { groupMembers } from '../../node_modules/starlight-pydocs/lib/model.ts';
 
 /** The pydocs package base the reference is generated at (astro.config.ts). */
 export const API_BASE = 'docs/api/oxigram';
@@ -48,10 +49,16 @@ export function summaryHtml(doc: DocObject): string {
 
 /**
  * One object as Markdown, under its own title instead of its dotted path. With
- * `members: false`, a class without its members (the Client page lists those).
+ * `members: false`, a class without its members (the Client page lists those);
+ * with a list, only those members.
  */
-export function objectMarkdown(doc: DocObject, title: string, { members = true } = {}): string {
-	const object = members ? doc : { ...doc, members: [], groups: [] };
+export function objectMarkdown(
+	doc: DocObject,
+	title: string,
+	{ members = true }: { members?: boolean | DocObject[] } = {},
+): string {
+	const kept = members === true ? doc.members : members === false ? [] : members;
+	const object = kept === doc.members ? doc : { ...doc, members: kept, groups: groupMembers(kept, 'class') };
 	const page = { object, children: [] } as unknown as Parameters<typeof renderPageMarkdown>[0];
 	return renderPageMarkdown(page, { includeSource: true }).replace(/^# .*\n/, `# ${title}\n`);
 }

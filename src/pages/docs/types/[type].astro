@@ -1,0 +1,98 @@
+---
+// One page per type, like Pyrogram's docs had: its constructor and docstring
+// (whose Attributes section lists its fields), its bound methods, each linking
+// to its own page, and its other public methods and properties.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { ClassDoc, ObjectDoc, SourceLink } from 'starlight-pydocs/components';
+import { summaryHtml, summaryText } from '../../../lib/api';
+import { boundMethodHref } from '../../../lib/bound-methods';
+import { loadTypes, typeMembers, type ApiType } from '../../../lib/types';
+
+export async function getStaticPaths() {
+	const { types } = await loadTypes();
+	return types.map((type) => ({ params: { type: type.name }, props: { type } }));
+}
+
+interface Props {
+	type: ApiType;
+}
+
+const { type } = Astro.props;
+const { scope } = await loadTypes();
+const { doc } = type;
+const { bound, own, inherited } = await typeMembers(doc);
+
+const headings = [
+	...(bound.length > 0 ? [{ depth: 2, slug: 'bound-methods', text: 'Bound methods' }] : []),
+	...(own.length > 0 ? [{ depth: 2, slug: 'members', text: 'Methods and properties' }] : []),
+	...own.map((m) => ({ depth: 3, slug: m.path, text: m.name })),
+];
+const summary = summaryText(doc);
+const markdownPath = Astro.url.pathname.replace(/\/$/, '') + '.md';
+---
+
+<StarlightPage
+	frontmatter={{
+		title: type.name,
+		head: [
+			{ tag: 'meta', attrs: { name: 'description', content: summary } },
+			{ tag: 'meta', attrs: { property: 'og:description', content: summary } },
+			{ tag: 'link', attrs: { rel: 'alternate', type: 'text/markdown', href: markdownPath } },
+		],
+	}}
+	headings={headings}
+>
+	<div class="api-method" id={doc.path}>
+		<ClassDoc doc={doc} scope={scope} />
+		<SourceLink doc={doc} scope={scope} />
+	</div>
+
+	{
+		bound.length > 0 && (
+			<>
+				<h2 id="bound-methods">Bound methods</h2>
+				<table class="api-methods">
+					<tbody>
+						{bound.map((method) => (
+							<tr>
+								<td>
+									<a href={boundMethodHref(method.slug)}>
+										<code>{method.name}()</code>
+									</a>
+								</td>
+								<td set:html={summaryHtml(method.doc)} />
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</>
+		)
+	}
+
+	{
+		own.length > 0 && (
+			<>
+				<h2 id="members">Methods and properties</h2>
+				{own.map((member) => (
+					<ObjectDoc doc={member} scope={scope} headingLevel={3} />
+				))}
+			</>
+		)
+	}
+
+	{
+		inherited.length > 0 && (
+			<details class="api-inherited">
+				<summary>Inherited members</summary>
+				{inherited.map((member) => (
+					<ObjectDoc doc={member} scope={scope} headingLevel={3} />
+				))}
+			</details>
+		)
+	}
+
+	<p class="api-method-context">
+		In <a href={`/docs/types/#${type.category.toLowerCase().replace(/[^a-z]+/g, '-')}`}>{type.category}</a>,
+		one of the <a href="/docs/types/">types</a>.
+	</p>
+</StarlightPage>

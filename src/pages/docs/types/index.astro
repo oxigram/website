@@ -1,0 +1,44 @@
+---
+// Every type by category, each linking to its page (Pyrogram's "Available types").
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { summaryHtml } from '../../../lib/api';
+import { loadTypes, typeHref } from '../../../lib/types';
+
+const { categories } = await loadTypes();
+const slug = (label: string) => label.toLowerCase().replace(/[^a-z]+/g, '-');
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Types',
+		description: 'The objects client methods return and take: messages, chats, users, media, keyboards and the rest.',
+	}}
+	headings={categories.map((c) => ({ depth: 2, slug: slug(c.label), text: c.label }))}
+>
+	<p>
+		Every type is importable from <code>oxigram.types</code>. Objects you receive are bound to their
+		client, so their <a href="/docs/bound-methods/">bound methods</a> work. Each type has its own page.
+	</p>
+	{
+		categories.map((category) => (
+			<>
+				<h2 id={slug(category.label)}>{category.label}</h2>
+				<p>{category.description}</p>
+				<table class="api-methods">
+					<tbody>
+						{category.types.map(({ name, doc }) => (
+							<tr>
+								<td>
+									<a href={typeHref(name)}>
+										<code>{name}</code>
+									</a>
+								</td>
+								<td set:html={summaryHtml(doc)} />
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</>
+		))
+	}
+</StarlightPage>

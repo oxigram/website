@@ -2,11 +2,13 @@
 // The Client page: what the constructor takes, then every method by category
 // (Pyrogram's "Available methods") and the decorators, each linking to its page.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { DocstringSections } from 'starlight-pydocs/components';
+import { DocstringSections, ObjectDoc } from 'starlight-pydocs/components';
 import { loadClientApi, methodHref, summaryHtml, summaryText } from '../../../lib/client';
 import { updateHref } from '../../../lib/updates';
 
 const { scope, client, categories, decorators } = await loadClientApi();
+// compose() and idle(), which run several clients at once.
+const functions = ['oxigram.compose', 'oxigram.idle'].flatMap((path) => scope.model.objectsByPath.get(path) ?? []);
 const slug = (label: string) => label.toLowerCase().replace(/\s+/g, '-');
 
 const headings = [
@@ -14,6 +16,8 @@ const headings = [
 	{ depth: 2, slug: 'methods', text: 'Methods' },
 	...categories.map((category) => ({ depth: 3, slug: slug(category.label), text: category.label })),
 	{ depth: 2, slug: 'decorators', text: 'Decorators' },
+	...(functions.length > 0 ? [{ depth: 2, slug: 'functions', text: 'Running several clients' }] : []),
+	...functions.map((doc) => ({ depth: 3, slug: doc.path, text: `${doc.name}()` })),
 ];
 ---
 
@@ -82,4 +86,19 @@ const headings = [
 			}
 		</tbody>
 	</table>
+
+	{
+		functions.length > 0 && (
+			<>
+				<h2 id="functions">Running several clients</h2>
+				<p>
+					Importable from <code>oxigram</code>: <code>compose()</code> runs several clients together, and
+					<code>idle()</code> waits until the process is asked to stop.
+				</p>
+				{functions.map((doc) => (
+					<ObjectDoc doc={doc} scope={scope} headingLevel={3} />
+				))}
+			</>
+		)
+	}
 </StarlightPage>

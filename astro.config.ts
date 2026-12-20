@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import starlight from '@astrojs/starlight';
-import starlightPydocs, { pydocsSidebarGroup } from 'starlight-pydocs';
+import starlightPydocs from 'starlight-pydocs';
 import lucode from 'lucode-starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import { boundMethodTypes } from './src/data/bound-methods';
@@ -48,10 +48,6 @@ async function apiSource() {
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://oxigram.dev',
-	redirects: {
-		// The decorators are documented with their handler classes now.
-		'/docs/client/decorators': '/docs/updates/',
-	},
 	// The site is fully prerendered: no sessions, so the adapter skips its SESSION KV binding.
 	session: false,
 	adapter: cloudflare({
@@ -83,7 +79,7 @@ export default defineConfig({
 					navLinks: [
 						{ label: 'Docs', link: '/docs/' },
 						{ label: 'Client', link: '/docs/client/' },
-						{ label: 'API reference', link: '/docs/api/oxigram/' },
+						{ label: 'Types', link: '/docs/types/' },
 					],
 				}),
 				starlightLlmsTxt({
@@ -102,14 +98,29 @@ export default defineConfig({
 							description: 'Every kind of update, with its decorator and handler class',
 						},
 						{
+							label: 'Types',
+							url: 'https://oxigram.dev/docs/types.md',
+							description: 'Every type by category, each linking to its own page',
+						},
+						{
 							label: 'Bound methods',
 							url: 'https://oxigram.dev/docs/bound-methods.md',
 							description: 'The methods of Message, Chat, User and other types that call the client',
 						},
 						{
-							label: 'API reference (llms.txt)',
-							url: 'https://oxigram.dev/docs/api/oxigram/llms.txt',
-							description: 'Every module, class and function of the oxigram package',
+							label: 'Enums',
+							url: 'https://oxigram.dev/docs/enums.md',
+							description: 'Every enumeration, each linking to its own page',
+						},
+						{
+							label: 'Filters',
+							url: 'https://oxigram.dev/docs/filters.md',
+							description: 'The built-in filters and how to write a custom one',
+						},
+						{
+							label: 'Errors',
+							url: 'https://oxigram.dev/docs/errors.md',
+							description: 'The exceptions oxigram raises, and every RPC error by code',
 						},
 					],
 				}),
@@ -123,9 +134,12 @@ export default defineConfig({
 							...(await apiSource()),
 							members: {
 								exclude: [
-									// Documented once, at the path it is defined at: Client on
-									// /docs/client/, each type on its module's page. Without these
-									// the package and oxigram.types pages repeat every one in full.
+									// The site's own pages (src/pages/docs/) render from this model:
+									// Client, types, enums, filters, errors and updates each have
+									// pages of their own. The generated module pages aren't linked;
+									// these keep the model to what those pages need.
+									//
+									// Documented once, at the path it is defined at.
 									'oxigram.Client',
 									...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => `oxigram.types.${letter}*`),
 									// Handler classes: oxigram.handlers lists them, each with its
@@ -135,11 +149,19 @@ export default defineConfig({
 									'oxigram.handlers.*_handler',
 									'oxigram.handlers.handler',
 									'oxigram.handlers.?*Handler.*',
+									// RPC errors: /docs/errors/ lists them in a table, from their
+									// ID and MESSAGE. Their members would repeat RPCError's 550 times.
+									'oxigram.errors.?*.*',
 									// Implementation modules that aren't part of the public API.
+									'oxigram.emoji',
+									'oxigram.parser',
+									'oxigram.sync',
+									'oxigram.utils',
+									'oxigram.types.object',
+									'oxigram.types.formatted',
 									'oxigram.bridge',
 									'oxigram.dispatcher',
 									'oxigram.srp',
-									'oxigram.rpc_error',
 									'oxigram.session_string',
 									'oxigram.client.legacy',
 									'oxigram.client.base',
@@ -160,7 +182,7 @@ export default defineConfig({
 					},
 				}),
 			],
-			// Drops oxigram.client from the API reference's sidebar group: Client has its own.
+			// Fills in the Types and Enums groups below from the API dump.
 			routeMiddleware: './src/route-middleware.ts',
 			sidebar: [
 				{
@@ -187,6 +209,12 @@ export default defineConfig({
 					],
 				},
 				{
+					// One page per type (src/pages/docs/types/), by category: the
+					// route middleware puts them in.
+					label: 'Types',
+					items: [{ label: 'Overview', link: '/docs/types/' }],
+				},
+				{
 					// One page per bound method (src/pages/docs/bound-methods/), by type.
 					label: 'Bound methods',
 					items: [
@@ -198,7 +226,19 @@ export default defineConfig({
 						})),
 					],
 				},
-				pydocsSidebarGroup,
+				{
+					// One page per enum (src/pages/docs/enums/): the route middleware puts them in.
+					label: 'Enums',
+					collapsed: true,
+					items: [{ label: 'Overview', link: '/docs/enums/' }],
+				},
+				{
+					label: 'Reference',
+					items: [
+						{ label: 'Filters', link: '/docs/filters/' },
+						{ label: 'Errors', link: '/docs/errors/' },
+					],
+				},
 			],
 		}),
 	],

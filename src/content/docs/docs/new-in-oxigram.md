@@ -10,8 +10,8 @@ for Pyrogram send what they did (see
 [Coming from Pyrogram](/docs/coming-from-pyrogram/#the-compatibility-packages-are-frozen)). Updates
 those clients don't handle still reach their raw handlers.
 
-Every method below has a page under [Client](/docs/client/), and every type one in the
-[API reference](/docs/api/oxigram/).
+Every method below has a page under [Client](/docs/client/), and every type one under
+[Types](/docs/types/).
 
 ## Messages and formatting
 
