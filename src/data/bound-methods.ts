@@ -34,6 +34,7 @@ export const boundMethodTypes: BoundMethodType[] = [
 			'reply_cached_media',
 			'reply_chat_action',
 			'reply_game',
+			'reply_invoice',
 			'download',
 			'edit_text',
 			'edit_caption',
@@ -103,6 +104,36 @@ export const boundMethodTypes: BoundMethodType[] = [
 		],
 	},
 	{
+		name: 'PreCheckoutQuery',
+		methods: [
+			'answer',
+		],
+	},
+	{
+		name: 'ShippingQuery',
+		methods: [
+			'answer',
+		],
+	},
+	{
+		name: 'WidgetQuery',
+		methods: [
+			'answer',
+		],
+	},
+	{
+		name: 'SharedWidgetQuery',
+		methods: [
+			'answer',
+		],
+	},
+	{
+		name: 'ProfileWidgetQuery',
+		methods: [
+			'answer',
+		],
+	},
+	{
 		name: 'ChatJoinRequest',
 		methods: [
 			'approve',
@@ -122,6 +153,18 @@ export const boundMethodTypes: BoundMethodType[] = [
 			'forward',
 			'read',
 			'download',
+		],
+	},
+	{
+		name: 'Folder',
+		methods: [
+			'delete',
+			'edit',
+			'include_chat',
+			'exclude_chat',
+			'pin_chat',
+			'remove_chat',
+			'create_invite_link',
 		],
 	},
 ];
