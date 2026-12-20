@@ -1,0 +1,153 @@
+---
+// Lucode's PageTitle (lucode-starlight/components/overrides/PageTitle.astro)
+// with a fuller page menu: copy or view the page as Markdown, or open it in
+// an AI chat. Every page has a Markdown twin at its path plus `.md`: guides
+// from src/pages/[...slug].md.ts, API pages from starlight-pydocs.
+import { Icon } from '@astrojs/starlight/components';
+import { Dropdown, LinkButton } from 'lucode-starlight/components';
+
+const {
+	entry: { data },
+	pagination: { prev, next },
+} = Astro.locals.starlightRoute;
+const { title, description } = data;
+
+const markdownPath = Astro.url.pathname.replace(/\/$/, '') + '.md';
+const markdownUrl = new URL(markdownPath, Astro.site).href;
+const prompt = `Read ${markdownUrl}, a page of the oxigram documentation, so I can ask you questions about it.`;
+const chatgptUrl = `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
+const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+---
+
+<div data-slot="doc-title">
+	<div data-slot="doc-title-header">
+		<h1 id="_top">{title}</h1>
+
+		<div data-slot="doc-title-actions">
+			<Dropdown.Root>
+				<Dropdown.Trigger variant="secondary" size="sm">
+					Page
+					<Icon name="down-caret" size="1rem" />
+				</Dropdown.Trigger>
+				<Dropdown.Content align="end">
+					<Dropdown.Item as="button" type="button" data-copy-markdown={markdownPath}>
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<rect x="9" y="9" width="12" height="12" rx="2"></rect>
+							<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+						</svg>
+						<span data-copy-label>Copy as Markdown</span>
+					</Dropdown.Item>
+					<Dropdown.Item as="a" href={markdownPath}>
+						<Icon name="document" />
+						View as Markdown
+					</Dropdown.Item>
+					<Dropdown.Separator />
+					<Dropdown.Item as="a" href={chatgptUrl} target="_blank" rel="noopener">
+						<Icon name="external" />
+						Open in ChatGPT
+					</Dropdown.Item>
+					<Dropdown.Item as="a" href={claudeUrl} target="_blank" rel="noopener">
+						<Icon name="external" />
+						Open in Claude
+					</Dropdown.Item>
+				</Dropdown.Content>
+			</Dropdown.Root>
+
+			{
+				prev && (
+					<LinkButton size="icon-md" variant="secondary" href={prev.href} aria-label={prev.label}>
+						<Icon name="left-arrow" />
+					</LinkButton>
+				)
+			}
+			{
+				next && (
+					<LinkButton size="icon-md" variant="secondary" href={next.href} aria-label={next.label}>
+						<Icon name="right-arrow" />
+					</LinkButton>
+				)
+			}
+		</div>
+	</div>
+
+	{description && <p data-slot="doc-title-description">{description}</p>}
+</div>
+
+<script>
+	for (const item of document.querySelectorAll<HTMLElement>('[data-copy-markdown]')) {
+		const label = item.querySelector('[data-copy-label]');
+		item.addEventListener('click', async () => {
+			// Fetch inside the clipboard write so Safari keeps the user gesture.
+			const text = fetch(item.dataset.copyMarkdown!).then((res) => {
+				if (!res.ok) throw new Error(String(res.status));
+				return res.text();
+			});
+			try {
+				await navigator.clipboard.write([
+					new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) }),
+				]);
+				if (label) label.textContent = 'Copied';
+			} catch {
+				if (label) label.textContent = 'Couldn’t copy';
+			}
+			setTimeout(() => label && (label.textContent = 'Copy as Markdown'), 1600);
+		});
+	}
+</script>
+
+<style>
+	div[data-slot='doc-title'] {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--spacing) * 2);
+	}
+
+	[data-slot='doc-title-header'] {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: calc(var(--spacing) * 2);
+
+		@media (min-width: 640px) {
+			align-items: start;
+		}
+
+		h1 {
+			letter-spacing: var(--tracking-tight);
+			font-weight: 600;
+			font-size: 1.875rem;
+			line-height: 2.25rem;
+			scroll-margin: 5rem;
+			margin: 0;
+			color: var(--foreground);
+		}
+	}
+
+	[data-slot='doc-title-actions'] {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: calc(var(--spacing) * 2);
+	}
+
+	[data-slot='doc-title-description'] {
+		margin: 0;
+		color: var(--muted-foreground);
+		font-size: 1rem;
+		line-height: 1.75rem;
+		text-wrap: balance;
+
+		@media (min-width: 640px) {
+			max-width: 80%;
+		}
+	}
+
+	button[data-copy-markdown] {
+		width: 100%;
+		border: 0;
+		background: none;
+		font-family: inherit;
+		color: inherit;
+		text-align: start;
+	}
+</style>

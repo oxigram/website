@@ -3,6 +3,7 @@ import cloudflare from '@astrojs/cloudflare';
 import starlight from '@astrojs/starlight';
 import starlightPydocs, { pydocsSidebarGroup } from 'starlight-pydocs';
 import lucode from 'lucode-starlight';
+import starlightLlmsTxt from 'starlight-llms-txt';
 
 // The API reference is read from the Griffe dump that oxigram's release
 // workflow attaches to each GitHub release, so it matches what's on PyPI.
@@ -65,11 +66,29 @@ export default defineConfig({
 			],
 			editLink: { baseUrl: 'https://github.com/oxigram/website/edit/master/' },
 			customCss: ['./src/styles/docs.css'],
+			components: {
+				// Lucode's title with a page menu: copy/view as Markdown, open in AI chats
+				PageTitle: './src/components/PageTitle.astro',
+			},
 			plugins: [
 				lucode({
+					// PageTitle is overridden on purpose (src/components/PageTitle.astro)
+					warnOverrides: false,
 					navLinks: [
 						{ label: 'Docs', link: '/docs/' },
 						{ label: 'API reference', link: '/docs/api/oxigram/' },
+					],
+				}),
+				starlightLlmsTxt({
+					projectName: 'oxigram',
+					description:
+						'oxigram is a Pyrogram-compatible Telegram client library for Python with a native Rust core (grammers). Bots written for Pyrogram 2.0.106 or Hydrogram run unchanged.',
+					optionalLinks: [
+						{
+							label: 'API reference (llms.txt)',
+							url: 'https://oxigram.dev/docs/api/oxigram/llms.txt',
+							description: 'Every module, class and function of the oxigram package',
+						},
 					],
 				}),
 				starlightPydocs({
