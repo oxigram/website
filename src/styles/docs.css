@@ -88,3 +88,17 @@
 	display: inline-block;
 	margin-block-start: 1.5rem;
 }
+
+/* Updates: the handler class under each decorator's heading */
+.api-update-handler {
+	color: var(--gray-3);
+	font-size: var(--sl-text-sm);
+}
+.sl-markdown-content .api-update-handler {
+	margin-block-start: 0.25rem;
+}
+
+/* The API reference's landing page: where the rest of the reference lives */
+.api-reference-intro {
+	color: var(--gray-2);
+}

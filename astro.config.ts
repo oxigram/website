@@ -48,6 +48,10 @@ async function apiSource() {
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://oxigram.dev',
+	redirects: {
+		// The decorators are documented with their handler classes now.
+		'/docs/client/decorators': '/docs/updates/',
+	},
 	// The site is fully prerendered: no sessions, so the adapter skips its SESSION KV binding.
 	session: false,
 	adapter: cloudflare({
@@ -88,6 +92,21 @@ export default defineConfig({
 						'oxigram is a Pyrogram-compatible Telegram client library for Python with a native Rust core (grammers). Bots written for Pyrogram 2.0.106 or Hydrogram run unchanged.',
 					optionalLinks: [
 						{
+							label: 'Client',
+							url: 'https://oxigram.dev/docs/client.md',
+							description: "Client's constructor and every method by category, each linking to its own page",
+						},
+						{
+							label: 'Updates',
+							url: 'https://oxigram.dev/docs/updates.md',
+							description: 'Every kind of update, with its decorator and handler class',
+						},
+						{
+							label: 'Bound methods',
+							url: 'https://oxigram.dev/docs/bound-methods.md',
+							description: 'The methods of Message, Chat, User and other types that call the client',
+						},
+						{
 							label: 'API reference (llms.txt)',
 							url: 'https://oxigram.dev/docs/api/oxigram/llms.txt',
 							description: 'Every module, class and function of the oxigram package',
@@ -103,8 +122,20 @@ export default defineConfig({
 							docstringStyle: 'google',
 							...(await apiSource()),
 							members: {
-								// Implementation modules that aren't part of the public API.
 								exclude: [
+									// Documented once, at the path it is defined at: Client on
+									// /docs/client/, each type on its module's page. Without these
+									// the package and oxigram.types pages repeat every one in full.
+									'oxigram.Client',
+									...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => `oxigram.types.${letter}*`),
+									// Handler classes: oxigram.handlers lists them, each with its
+									// summary and a link to /docs/updates/, which documents it
+									// with its decorator. Their modules and inherited members would
+									// only repeat that.
+									'oxigram.handlers.*_handler',
+									'oxigram.handlers.handler',
+									'oxigram.handlers.?*Handler.*',
+									// Implementation modules that aren't part of the public API.
 									'oxigram.bridge',
 									'oxigram.dispatcher',
 									'oxigram.srp',
@@ -121,8 +152,16 @@ export default defineConfig({
 							},
 						},
 					],
+					components: {
+						// A bound method's docstring is on its own page, and a handler class's
+						// on /docs/updates/; the reference links there.
+						FunctionDoc: './src/components/pydocs/FunctionDoc.astro',
+						ClassDoc: './src/components/pydocs/ClassDoc.astro',
+					},
 				}),
 			],
+			// Drops oxigram.client from the API reference's sidebar group: Client has its own.
+			routeMiddleware: './src/route-middleware.ts',
 			sidebar: [
 				{
 					label: 'Guides',
@@ -139,7 +178,7 @@ export default defineConfig({
 					label: 'Client',
 					items: [
 						{ label: 'Overview', link: '/docs/client/' },
-						{ label: 'Decorators', link: '/docs/client/decorators/' },
+						{ label: 'Updates', link: '/docs/updates/' },
 						...methodCategories.map(({ label, methods }) => ({
 							label,
 							collapsed: true,

@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
 	parts.push(
 		'## Decorators',
 		decorators.map(({ name, doc }) => `- \`@${name}()\`: ${summaryText(doc)}`).join('\n'),
-		'Each is documented in [Decorators](/docs/client/decorators.md).',
+		'Each is documented with its handler class in [Updates](/docs/updates.md).',
 	);
 	return markdownResponse(parts.join('\n\n') + '\n');
 };

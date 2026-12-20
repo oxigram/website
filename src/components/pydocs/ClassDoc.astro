@@ -1,0 +1,35 @@
+---
+// starlight-pydocs' ClassDoc, except for the handler classes of
+// oxigram.handlers: /docs/updates/ documents each with its decorator, so here
+// it gets its summary and a link there.
+import { ClassDoc } from 'starlight-pydocs/components';
+import { updateCategories } from '../../data/updates';
+import { summaryHtml, type DocObject, type RenderScope } from '../../lib/api';
+import { updateHref } from '../../lib/updates';
+
+interface Props {
+	doc: DocObject;
+	scope: RenderScope;
+	labels?: Record<string, string> | undefined;
+}
+
+const decoratorOf = new Map(
+	updateCategories.flatMap((category) => category.updates.map((u) => [u.handler, u.decorator] as const)),
+);
+
+const { doc, scope, labels } = Astro.props;
+const decorator = doc.path.startsWith('oxigram.handlers.') ? decoratorOf.get(doc.name) : undefined;
+---
+
+{
+	decorator ? (
+		<p class="api-reference-stub">
+			<Fragment set:html={summaryHtml(doc)} />{' '}
+			<a href={updateHref(decorator)}>
+				Documented with <code>@{decorator}()</code>
+			</a>
+		</p>
+	) : (
+		<ClassDoc doc={doc} scope={scope} labels={labels} />
+	)
+}

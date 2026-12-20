@@ -1,0 +1,72 @@
+---
+// Every kind of update, by category: its `on_*` decorator on Client and its
+// handler class in oxigram.handlers, documented together (src/lib/updates.ts).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { TabItem, Tabs } from '@astrojs/starlight/components';
+import { loadUpdates } from '../../lib/updates';
+
+const { categories } = await loadUpdates();
+const slug = (label: string) => label.toLowerCase().replace(/[^a-z]+/g, '-');
+
+const headings = categories.flatMap((category) => [
+	{ depth: 2, slug: slug(category.label), text: category.label },
+	...category.updates.map(({ decorator }) => ({ depth: 3, slug: decorator, text: `@${decorator}()` })),
+]);
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Updates',
+		description: 'Every kind of update a client receives, with its decorator and its handler class.',
+	}}
+	headings={headings}
+>
+	<p>
+		Each kind of update can be handled in two ways. A decorator registers a function on a client
+		(<code>@app.on_message()</code>) or, in plugins, on the class (<code>@Client.on_message()</code>),
+		where <a href="/docs/client/load_plugins/"><code>load_plugins</code></a> finds it. A handler
+		class does the same through <a href="/docs/client/add_handler/"><code>add_handler</code></a>.
+	</p>
+	<p>
+		Both take <code>filters</code>, to pick which updates reach the function: the decorator as an
+		argument, the handler class after the callback. The decorator also takes <code>group</code>, the
+		handler group it joins, which <code>add_handler</code> takes instead; lower groups run first.
+		<code>@on_raw_update()</code> takes only <code>group</code>, and <code>@on_disconnect()</code>
+		takes neither. The function may be a coroutine function or a plain one, which runs in the
+		client's thread pool. See <a href="/docs/handlers/">Handlers and filters</a> and
+		<a href="/docs/api/oxigram/handlers/#oxigram.handlers.Handler"><code>Handler</code></a>.
+	</p>
+	{
+		categories.map((category) => (
+			<>
+				<h2 id={slug(category.label)}>{category.label}</h2>
+				<p>{category.description}</p>
+				{category.updates.map((update) => (
+					<section class="api-update">
+						<h3 id={update.decorator}>
+							<code>@{update.decorator}()</code>
+						</h3>
+						<p class="api-update-handler" id={update.handler}>
+							Handler class: <code>{update.handler}</code>
+						</p>
+						<div class="pyd-markdown" set:html={update.html} />
+						{(update.decoratorExample || update.handlerExample) && (
+							<Tabs syncKey="update-form">
+								{update.decoratorExample && (
+									<TabItem label="Decorator">
+										<div class="pyd-markdown" set:html={update.decoratorExample} />
+									</TabItem>
+								)}
+								{update.handlerExample && (
+									<TabItem label="Handler class">
+										<div class="pyd-markdown" set:html={update.handlerExample} />
+									</TabItem>
+								)}
+							</Tabs>
+						)}
+					</section>
+				))}
+			</>
+		))
+	}
+</StarlightPage>

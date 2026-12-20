@@ -111,4 +111,4 @@ them:
 app = Client("my_bot", ..., plugins={"root": "plugins", "exclude": ["admin"]})
 ```
 
-[Decorators](/docs/client/decorators/) lists every `on_*` decorator and the update each one handles.
+[Updates](/docs/updates/) lists every `on_*` decorator and its handler class, with the update each one handles.

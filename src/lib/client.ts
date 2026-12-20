@@ -1,6 +1,7 @@
 // Client's methods and decorators, read from the same API model the reference
 // pages render (starlight-pydocs), for the pages under /docs/client/.
-import { decoratorOrder, methodCategories } from '../data/client-methods';
+import { methodCategories } from '../data/client-methods';
+import { updateCategories } from '../data/updates';
 import { loadScope, type DocObject, type RenderScope } from './api';
 
 export { markdownResponse, objectMarkdown, summaryHtml, summaryText } from './api';
@@ -28,7 +29,7 @@ export interface ClientApi {
 
 let cached: Promise<ClientApi> | undefined;
 
-/** Client's documented methods by category, and its `on_*` decorators. */
+/** Client's documented methods by category, and its `on_*` decorators (documented on /docs/updates/). */
 export function loadClientApi(): Promise<ClientApi> {
 	cached ??= build();
 	return cached;
@@ -76,6 +77,8 @@ async function build(): Promise<ClientApi> {
 		decorators: decorators.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name)),
 	};
 }
+
+const decoratorOrder = updateCategories.flatMap((category) => category.updates.map((u) => u.decorator));
 
 function rank(name: string): number {
 	const index = decoratorOrder.indexOf(name);

@@ -1,0 +1,29 @@
+---
+// starlight-pydocs' FunctionDoc, except for a type's bound methods
+// (`Message.reply_text`): each has a page of its own (src/pages/docs/bound-methods/),
+// so on its type's reference page it gets its summary and a link there instead
+// of a second copy of its whole docstring.
+import { FunctionDoc } from 'starlight-pydocs/components';
+import { summaryHtml, type DocObject, type RenderScope } from '../../lib/api';
+import { boundMethodHref, loadBoundMethods } from '../../lib/bound-methods';
+
+interface Props {
+	doc: DocObject;
+	scope: RenderScope;
+	labels?: Record<string, string> | undefined;
+}
+
+const { doc, scope, labels } = Astro.props;
+const bound = (await loadBoundMethods()).byPath.get(doc.canonicalPath);
+---
+
+{
+	bound ? (
+		<p class="api-reference-stub">
+			<Fragment set:html={summaryHtml(doc)} />{' '}
+			<a href={boundMethodHref(bound.slug)}>Parameters and examples</a>
+		</p>
+	) : (
+		<FunctionDoc doc={doc} scope={scope} labels={labels} />
+	)
+}

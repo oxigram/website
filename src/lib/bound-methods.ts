@@ -23,6 +23,8 @@ export interface BoundMethodsApi {
 	scope: RenderScope;
 	types: BoundMethodGroup[];
 	methods: BoundMethod[];
+	/** Each method by its definition's dotted path (`oxigram.types.message.Message.reply_text`). */
+	byPath: Map<string, BoundMethod>;
 }
 
 let cached: Promise<BoundMethodsApi> | undefined;
@@ -86,7 +88,8 @@ async function build(): Promise<BoundMethodsApi> {
 		);
 	}
 
-	return { scope, types: groups, methods: groups.flatMap((group) => group.methods) };
+	const methods = groups.flatMap((group) => group.methods);
+	return { scope, types: groups, methods, byPath: new Map(methods.map((m) => [m.doc.canonicalPath, m])) };
 }
 
 /** The page of a bound method, by its `Type.method` slug. */

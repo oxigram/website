@@ -4,6 +4,7 @@
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import { DocstringSections } from 'starlight-pydocs/components';
 import { loadClientApi, methodHref, summaryHtml, summaryText } from '../../../lib/client';
+import { updateHref } from '../../../lib/updates';
 
 const { scope, client, categories, decorators } = await loadClientApi();
 const slug = (label: string) => label.toLowerCase().replace(/\s+/g, '-');
@@ -63,7 +64,7 @@ const headings = [
 	<p>
 		Decorators register a function as an update handler, on a client
 		(<code>@app.on_message()</code>) or, in plugins, on the class (<code>@Client.on_message()</code>).
-		See <a href="/docs/handlers/">Handlers and filters</a>.
+		<a href="/docs/updates/">Updates</a> documents each with its handler class.
 	</p>
 	<table class="api-methods">
 		<tbody>
@@ -71,7 +72,7 @@ const headings = [
 				decorators.map(({ name, doc }) => (
 					<tr>
 						<td>
-							<a href={`/docs/client/decorators/#${name}`}>
+							<a href={updateHref(name)}>
 								<code>@{name}()</code>
 							</a>
 						</td>
