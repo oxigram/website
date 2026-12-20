@@ -1,48 +1,67 @@
-/* Starlight theme in the oxigram palette (see global.css for the landing page). */
+/*
+ * The oxigram palette on top of the Lucode theme (lucode-starlight).
+ * Lucode's styles live in the `lucode` cascade layer, so these unlayered
+ * rules win. Only Lucode's design tokens are set here; layout and components
+ * stay Lucode's. See global.css for the landing page.
+ */
 @import '@fontsource-variable/space-grotesk';
 @import '@fontsource-variable/jetbrains-mono';
 
 :root {
 	--sl-font: 'Space Grotesk Variable', system-ui, sans-serif;
 	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-
-	/* Dark (Starlight's default): Iron with Ember */
-	--sl-color-accent-low: #3d1c0c;
-	--sl-color-accent: #f07a3a;
-	--sl-color-accent-high: #fbd5bd;
-	--sl-color-white: #f4efe9;
-	--sl-color-gray-1: #e8dfd5;
-	--sl-color-gray-2: #cbbfb3;
-	--sl-color-gray-3: #a39588;
-	--sl-color-gray-4: #6e6056;
-	--sl-color-gray-5: #3a2f27;
-	--sl-color-gray-6: #231b16;
-	--sl-color-black: #1a1410;
 }
 
+/* Dark: Iron with Ember */
+:root[data-theme='dark'] {
+	--background: #1a1410;
+	--foreground: #f4efe9;
+	--gray-1: #f4efe9;
+	--gray-2: #d9cec3;
+	--gray-3: #a89a8d;
+	--gray-4: #7d6f63;
+	--gray-5: #4a3d34;
+	--gray-6: #2e251f;
+	--gray-7: #221a15;
+	--gray-8: #2a211b;
+
+	--brand: #f07a3a;
+	--brand-foreground: #1a1410;
+
+	/* Lucode's orange is a strong red-orange here; caution asides use it. */
+	--orange-low: #3a2414;
+	--orange: #f0a25e;
+	--orange-high: #f7c9a0;
+}
+
+/* Light: Paper with Oxide */
 :root[data-theme='light'] {
-	/* Light: Paper with Oxide */
-	--sl-color-accent-low: #f3d6c4;
-	--sl-color-accent: #b7410e;
-	--sl-color-accent-high: #6e2508;
-	--sl-color-white: #1a1410;
-	--sl-color-gray-1: #2c231d;
-	--sl-color-gray-2: #3d322a;
-	--sl-color-gray-3: #5c4f45;
-	--sl-color-gray-4: #8a7b6e;
-	--sl-color-gray-5: #cbbfb3;
-	--sl-color-gray-6: #e8dfd5;
-	--sl-color-gray-7: #efe8e0;
-	--sl-color-black: #f4efe9;
+	--background: #f4efe9;
+	--foreground: #1a1410;
+	--gray-1: #2c231d;
+	--gray-2: #3d322a;
+	--gray-3: #5c4f45;
+	--gray-4: #8a7b6e;
+	--gray-5: #c9bcaf;
+	--gray-6: #e2d8cd;
+	--gray-7: #ebe4dc;
+	--gray-8: #e6ddd3;
+
+	--brand: #b7410e;
+	--brand-foreground: #fff8f1;
+}
+
+/* The brand color goes on links and primary actions; the rest stays neutral. */
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+	--primary: var(--brand);
+	--primary-foreground: var(--brand-foreground);
+	--sl-color-text-accent: var(--brand);
+	/* API signatures: Lucode's code-block surface rather than its border gray */
+	--pyd-surface: var(--code-background);
 }
 
 .site-title {
 	font-weight: 700;
 	letter-spacing: -0.04em;
-}
-
-.sl-markdown-content h1,
-.sl-markdown-content h2,
-.sl-markdown-content h3 {
-	letter-spacing: -0.02em;
 }

@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import starlight from '@astrojs/starlight';
 import starlightPydocs, { pydocsSidebarGroup } from 'starlight-pydocs';
+import lucode from 'lucode-starlight';
 
 // The API reference is read from the Griffe dump that oxigram's release
 // workflow attaches to each GitHub release, so it matches what's on PyPI.
@@ -64,6 +65,12 @@ export default defineConfig({
 			editLink: { baseUrl: 'https://github.com/oxigram/website/edit/master/' },
 			customCss: ['./src/styles/docs.css'],
 			plugins: [
+				lucode({
+					navLinks: [
+						{ label: 'Docs', link: '/docs/' },
+						{ label: 'API reference', link: '/docs/api/oxigram/' },
+					],
+				}),
 				starlightPydocs({
 					packages: [
 						{

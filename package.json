@@ -20,6 +20,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "astro": "^7.5.2",
+    "lucode-starlight": "^1.0.0",
     "starlight-pydocs": "^0.5.1"
   },
   "devDependencies": {
