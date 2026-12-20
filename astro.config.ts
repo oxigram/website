@@ -60,7 +60,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'oxigram',
-			description: 'Documentation for oxigram, a Pyrogram-compatible Telegram client with a native Rust core.',
+			description: 'Documentation for oxigram, a Pyrogram-compatible Telegram client library with a native Rust core.',
 			logo: { src: './src/assets/mark.svg', alt: '' },
 			favicon: '/favicon.svg',
 			social: [
