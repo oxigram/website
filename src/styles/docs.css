@@ -65,3 +65,26 @@
 	font-weight: 700;
 	letter-spacing: -0.04em;
 }
+
+/* /docs/client/ and /docs/bound-methods/: method tables, a name column and its summary */
+.sl-markdown-content table.api-methods {
+	display: table;
+	width: 100%;
+}
+.sl-markdown-content table.api-methods td:first-child {
+	width: 1%;
+	white-space: nowrap;
+	vertical-align: top;
+}
+
+/* A method's page: the line naming where the method belongs */
+.api-method-context {
+	color: var(--gray-3);
+	font-size: var(--sl-text-sm);
+}
+
+/* A method's page: the source link on a line of its own below the docstring */
+.api-method .pyd-source-link {
+	display: inline-block;
+	margin-block-start: 1.5rem;
+}

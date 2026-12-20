@@ -26,7 +26,7 @@ async def on_button(client, callback_query):
     await callback_query.answer("Pressed")
 ```
 
-`add_handler` does the same with a handler object, which is useful when the function is defined
+[`add_handler`](/docs/client/add_handler/) does the same with a handler object, which is useful when the function is defined
 elsewhere:
 
 ```python
@@ -110,3 +110,5 @@ them:
 ```python
 app = Client("my_bot", ..., plugins={"root": "plugins", "exclude": ["admin"]})
 ```
+
+[Decorators](/docs/client/decorators/) lists every `on_*` decorator and the update each one handles.

@@ -1,0 +1,84 @@
+---
+// The Client page: what the constructor takes, then every method by category
+// (Pyrogram's "Available methods") and the decorators, each linking to its page.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { DocstringSections } from 'starlight-pydocs/components';
+import { loadClientApi, methodHref, summaryHtml, summaryText } from '../../../lib/client';
+
+const { scope, client, categories, decorators } = await loadClientApi();
+const slug = (label: string) => label.toLowerCase().replace(/\s+/g, '-');
+
+const headings = [
+	{ depth: 2, slug: 'constructor', text: 'Constructor' },
+	{ depth: 2, slug: 'methods', text: 'Methods' },
+	...categories.map((category) => ({ depth: 3, slug: slug(category.label), text: category.label })),
+	{ depth: 2, slug: 'decorators', text: 'Decorators' },
+];
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Client',
+		// The constructor's docstring opens with the summary, so it goes in the
+		// head only.
+		head: [
+			{ tag: 'meta', attrs: { name: 'description', content: summaryText(client) } },
+			{ tag: 'meta', attrs: { property: 'og:description', content: summaryText(client) } },
+		],
+	}}
+	headings={headings}
+>
+	<h2 id="constructor">Constructor</h2>
+	<DocstringSections doc={client} scope={scope} />
+
+	<h2 id="methods">Methods</h2>
+	<p>
+		Every method is a coroutine: <code>await</code> it inside an async function, or call it
+		without <code>await</code> from synchronous code, as Pyrogram allows. Each one has its own page.
+	</p>
+	{
+		categories.map((category) => (
+			<>
+				<h3 id={slug(category.label)}>{category.label}</h3>
+				<p>{category.description}</p>
+				<table class="api-methods">
+					<tbody>
+						{category.methods.map(({ name, doc }) => (
+							<tr>
+								<td>
+									<a href={methodHref(name)}>
+										<code>{name}()</code>
+									</a>
+								</td>
+								<td set:html={summaryHtml(doc)} />
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</>
+		))
+	}
+
+	<h2 id="decorators">Decorators</h2>
+	<p>
+		Decorators register a function as an update handler, on a client
+		(<code>@app.on_message()</code>) or, in plugins, on the class (<code>@Client.on_message()</code>).
+		See <a href="/docs/handlers/">Handlers and filters</a>.
+	</p>
+	<table class="api-methods">
+		<tbody>
+			{
+				decorators.map(({ name, doc }) => (
+					<tr>
+						<td>
+							<a href={`/docs/client/decorators/#${name}`}>
+								<code>@{name}()</code>
+							</a>
+						</td>
+						<td set:html={summaryHtml(doc)} />
+					</tr>
+				))
+			}
+		</tbody>
+	</table>
+</StarlightPage>

@@ -1,0 +1,33 @@
+---
+// Client's `on_*` decorators on one page, each under a heading of its own name.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { DocstringSections } from 'starlight-pydocs/components';
+import { loadClientApi } from '../../../lib/client';
+
+const { scope, decorators } = await loadClientApi();
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Decorators',
+		description: 'Register update handlers on a client, or on Client in plugins.',
+	}}
+	headings={decorators.map(({ name }) => ({ depth: 2, slug: name, text: `@${name}()` }))}
+>
+	<p>
+		Each decorator takes the same arguments as its handler: <code>filters</code>, to pick which
+		updates reach the function, and <code>group</code>, the handler group it joins (lower groups
+		run first). <code>@on_raw_update()</code> takes only <code>group</code>, and
+		<code>@on_disconnect()</code> takes neither. See <a href="/docs/handlers/">Handlers and filters</a>.
+	</p>
+	{
+		decorators.map(({ name, doc }) => (
+			<>
+				<h2 id={name}>
+					<code>@{name}()</code>
+				</h2>
+				<DocstringSections doc={doc} scope={scope} />
+			</>
+		))
+	}
+</StarlightPage>

@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import starlightPydocs, { pydocsSidebarGroup } from 'starlight-pydocs';
 import lucode from 'lucode-starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
+import { methodCategories } from './src/data/client-methods';
 
 // The API reference is read from the Griffe dump that oxigram's release
 // workflow attaches to each GitHub release, so it matches what's on PyPI.
@@ -76,6 +77,7 @@ export default defineConfig({
 					warnOverrides: false,
 					navLinks: [
 						{ label: 'Docs', link: '/docs/' },
+						{ label: 'Client', link: '/docs/client/' },
 						{ label: 'API reference', link: '/docs/api/oxigram/' },
 					],
 				}),
@@ -129,6 +131,19 @@ export default defineConfig({
 						{ label: 'Handlers and filters', slug: 'docs/handlers' },
 						{ label: 'New in oxigram', slug: 'docs/new-in-oxigram' },
 						{ label: 'Known divergences', slug: 'docs/divergences' },
+					],
+				},
+				{
+					// One page per method (src/pages/docs/client/), by category.
+					label: 'Client',
+					items: [
+						{ label: 'Overview', link: '/docs/client/' },
+						{ label: 'Decorators', link: '/docs/client/decorators/' },
+						...methodCategories.map(({ label, methods }) => ({
+							label,
+							collapsed: true,
+							items: methods.map((name) => ({ label: name, link: `/docs/client/${name}/` })),
+						})),
 					],
 				},
 				pydocsSidebarGroup,

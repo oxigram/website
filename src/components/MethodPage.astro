@@ -1,0 +1,38 @@
+---
+// A page holding one method: its signature and docstring, rendered from the
+// API model, under the given title. The client method pages and the bound
+// method pages use it; the slot goes below, for where the method belongs.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { FunctionDoc, SourceLink } from 'starlight-pydocs/components';
+import { summaryText, type DocObject, type RenderScope } from '../lib/api';
+
+interface Props {
+	doc: DocObject;
+	scope: RenderScope;
+	title: string;
+}
+
+const { doc, scope, title } = Astro.props;
+const summary = summaryText(doc);
+const markdownPath = Astro.url.pathname.replace(/\/$/, '') + '.md';
+---
+
+<StarlightPage
+	frontmatter={{
+		title,
+		// The summary opens the docstring right below, so it goes in the head
+		// only, not under the title as a description would.
+		head: [
+			{ tag: 'meta', attrs: { name: 'description', content: summary } },
+			{ tag: 'meta', attrs: { property: 'og:description', content: summary } },
+			{ tag: 'link', attrs: { rel: 'alternate', type: 'text/markdown', href: markdownPath } },
+		],
+	}}
+	headings={[]}
+>
+	<div class="api-method">
+		<FunctionDoc doc={doc} scope={scope} />
+		<SourceLink doc={doc} scope={scope} />
+	</div>
+	<p class="api-method-context"><slot /></p>
+</StarlightPage>

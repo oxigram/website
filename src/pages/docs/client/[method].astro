@@ -1,0 +1,30 @@
+---
+// One page per Client method, like Pyrogram's docs had: the method's
+// signature and docstring, rendered from the API model (src/lib/client.ts).
+import MethodPage from '../../../components/MethodPage.astro';
+import { loadClientApi, type ClientMethod } from '../../../lib/client';
+
+export async function getStaticPaths() {
+	const { methods } = await loadClientApi();
+	return methods.map((method) => ({ params: { method: method.name }, props: { method } }));
+}
+
+interface Props {
+	method: ClientMethod;
+}
+
+const { method } = Astro.props;
+const { scope, categories } = await loadClientApi();
+const category = categories.find((c) => c.methods.some((m) => m.name === method.name));
+---
+
+<MethodPage doc={method.doc} scope={scope} title={`Client.${method.name}()`}>
+	{
+		category && (
+			<>
+				In <a href={`/docs/client/#${category.label.toLowerCase().replace(/\s+/g, '-')}`}>{category.label}</a>,
+				one of the <a href="/docs/client/">Client methods</a>.
+			</>
+		)
+	}
+</MethodPage>
