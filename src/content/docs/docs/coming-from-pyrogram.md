@@ -45,7 +45,7 @@ sees something it doesn't expect:
 - Signatures only gain optional keyword arguments. Nothing that works under Pyrogram changes
   meaning.
 - The raw API is the exception: `pyrogram.raw` exposes the schema layer oxigram is built on
-  (layer 233), not Pyrogram's layer 158.
+  (layer 237), not Pyrogram's layer 158.
 
 ## Session files
 

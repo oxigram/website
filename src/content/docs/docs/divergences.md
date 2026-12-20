@@ -15,6 +15,6 @@ oxigram aims to behave exactly like Pyrogram 2.0.106. These are the places where
 | Command names with regex metacharacters match literally | Pyrogram splices them into a regex, and raises on invalid ones |
 | Upload MIME types are guessed by the `mime_guess` crate; `guess_mime_type` and `guess_extension` use Python's `mimetypes` without Pyrogram's extra table | Same results for common extensions; rare ones can differ |
 | `.html` of crossing entities (`<b>ab<i>c</b>d</i>`) is written tag by tag | Pyrogram's output for them is mangled, and Telegram doesn't send crossing entities |
-| `pyrogram.raw` is schema layer 233, not 158 | The raw API is the layer oxigram is built on |
+| `pyrogram.raw` is schema layer 237, not 158 | The raw API is the layer oxigram is built on |
 
 Found another one? [Open an issue](https://github.com/oxigram/oxigram/issues).
