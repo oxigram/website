@@ -1,0 +1,15 @@
+---
+// A description from Telegram's docs, its ¹ markers linking where Telegram's do.
+import { loadRaw, paragraphHtml, type Doc } from '../../lib/raw';
+
+interface Props {
+	doc: Doc | undefined;
+	inline?: boolean;
+}
+
+const { doc, inline = false } = Astro.props;
+const api = await loadRaw();
+const paragraphs = doc?.paragraphs.map((p) => paragraphHtml(api, p, doc.links)) ?? [];
+---
+
+{inline ? <Fragment set:html={paragraphs.join(' ')} /> : paragraphs.map((html) => <p set:html={html} />)}

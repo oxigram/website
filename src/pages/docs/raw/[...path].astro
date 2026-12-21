@@ -1,0 +1,188 @@
+---
+// The raw API (src/lib/raw.ts), by namespace and then one page per object:
+// each namespace's index lists its functions, or its types with the
+// constructors that build each; every function, constructor and type has a
+// page of its own, with Telegram's description of it.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Description from '../../../components/raw/Description.astro';
+import PageList from '../../../components/raw/PageList.astro';
+import TypeRef from '../../../components/raw/TypeRef.astro';
+import { hexId, loadRaw, sortedParams, summaryHtml, summaryText, telegramHref, type RawPage } from '../../../lib/raw';
+
+export async function getStaticPaths() {
+	const { pages } = await loadRaw();
+	return [...pages].map(([path, page]) => ({ params: { path }, props: { page } }));
+}
+
+interface Props {
+	page: RawPage;
+}
+
+const { page } = Astro.props;
+const api = await loadRaw();
+const place = page.kind === 'index' ? undefined : api.placeOf(page);
+
+const title = page.kind === 'index' ? page.title : page.kind === 'type' ? page.name : page.title;
+const description =
+	page.kind === 'index'
+		? page.category === 'functions'
+			? `The raw functions of oxigram.${page.title}.`
+			: `The raw types of oxigram.${page.title} and the constructors that build them.`
+		: summaryText(page.doc) || `${title}, from Telegram's API.`;
+const headings =
+	page.kind === 'index'
+		? page.category === 'types'
+			? page.types.map((type) => ({ depth: 2, slug: type.name, text: type.name }))
+			: []
+		: page.kind === 'type'
+			? [
+					{ depth: 2, slug: 'constructors', text: 'Constructors' },
+					...(page.returnedBy.length > 0 ? [{ depth: 2, slug: 'returned-by', text: 'Returned by' }] : []),
+				]
+			: [
+					{ depth: 2, slug: 'parameters', text: 'Parameters' },
+					...(page.errors.length > 0 ? [{ depth: 2, slug: 'errors', text: 'Errors' }] : []),
+				];
+const markdownPath = Astro.url.pathname.replace(/\/$/, '') + '.md';
+const undocumented = `Telegram's docs don't describe it: they cover layer ${api.docsLayer}, and oxigram's schema is layer ${api.layer}.`;
+---
+
+<StarlightPage
+	frontmatter={{
+		title,
+		head: [
+			{ tag: 'meta', attrs: { name: 'description', content: description } },
+			{ tag: 'meta', attrs: { property: 'og:description', content: description } },
+			{ tag: 'link', attrs: { rel: 'alternate', type: 'text/markdown', href: markdownPath } },
+		],
+	}}
+	headings={headings}
+>
+	{
+		page.kind === 'index' && page.category === 'functions' && (
+			<>
+				<p>
+					Import these from <code>oxigram.{page.title}</code> and run them with{' '}
+					<a href="/docs/client/invoke/"><code>invoke()</code></a>.
+				</p>
+				<PageList pages={page.functions} label={(fn) => ('className' in fn ? fn.className : fn.name)} />
+			</>
+		)
+	}
+
+	{
+		page.kind === 'index' && page.category === 'types' && (
+			<>
+				<p>
+					The constructors of <code>oxigram.{page.title}</code>, under the type each builds. Any constructor of a
+					type can be passed where that type is expected.
+				</p>
+				{page.types.map((type) => (
+					<>
+						<h2 id={type.name}>
+							<a href={type.href}>
+								<code>{type.name}</code>
+							</a>
+						</h2>
+						{type.doc && <p class="api-raw-meta" set:html={summaryHtml(type.doc)} />}
+						<PageList pages={type.constructors} label={(c) => ('title' in c ? c.title : c.name)} />
+					</>
+				))}
+			</>
+		)
+	}
+
+	{
+		page.kind === 'type' && (
+			<>
+				{page.doc ? <Description doc={page.doc} /> : <p class="api-raw-meta">{undocumented}</p>}
+				<p class="api-raw-meta">
+					A TL type, not a class: pass any of its constructors where it's expected. ·{' '}
+					<a href={telegramHref(page)}>Telegram's docs</a>
+				</p>
+				<h2 id="constructors">Constructors</h2>
+				<PageList pages={page.constructors} label={(c) => ('title' in c ? c.title : c.name)} />
+				{page.returnedBy.length > 0 && (
+					<>
+						<h2 id="returned-by">Returned by</h2>
+						<PageList pages={page.returnedBy} label={(fn) => ('title' in fn ? fn.title : fn.name)} />
+					</>
+				)}
+			</>
+		)
+	}
+
+	{
+		(page.kind === 'function' || page.kind === 'constructor') && (
+			<>
+				{page.doc ? <Description doc={page.doc} /> : <p class="api-raw-meta">{undocumented}</p>}
+				<p class="api-raw-meta">
+					<code>oxigram.raw.{page.path}</code> · ID <code>{hexId(page.id)}</code> ·{' '}
+					{page.kind === 'function' ? 'returns' : 'builds'} <TypeRef type={page.type} /> ·{' '}
+					<a href={telegramHref(page)}>Telegram's docs</a>
+				</p>
+
+				<h2 id="parameters">Parameters</h2>
+				{sortedParams(page).length === 0 ? (
+					<p>None.</p>
+				) : (
+					<table class="api-methods api-raw-params">
+						<tbody>
+							{sortedParams(page).map((param) => (
+								<tr>
+									<td>
+										<code>{param.name}</code>
+										{param.flag && <span class="api-raw-optional">optional</span>}
+									</td>
+									<td>
+										<TypeRef type={param.type} optional={param.flag !== undefined} />
+										{param.doc && (
+											<div class="api-raw-param-doc">
+												<Description doc={param.doc} inline />
+											</div>
+										)}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				)}
+
+				{page.errors.length > 0 && (
+					<>
+						<h2 id="errors">Errors</h2>
+						<table class="api-methods api-errors">
+							<tbody>
+								{page.errors.map((error) => (
+									<tr>
+										<td>{error.code}</td>
+										<td>
+											<code>{error.type}</code>
+										</td>
+										<td>{error.description}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</>
+				)}
+			</>
+		)
+	}
+
+	{
+		place && (
+			<p class="api-method-context">
+				{page.kind === 'constructor' ? (
+					<>
+						Builds <TypeRef type={page.type} />, in <a href={place.index.href}>{place.index.title}</a>.
+					</>
+				) : (
+					<>
+						In <a href={place.index.href}>{place.index.title}</a>.
+					</>
+				)}
+			</p>
+		)
+	}
+</StarlightPage>

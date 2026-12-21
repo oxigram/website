@@ -1,0 +1,23 @@
+---
+// A TL type as the Python value it's passed or returned as, each TL type in
+// it linking to where it's documented under /docs/raw/.
+import { loadRaw, pythonType } from '../../lib/raw';
+
+interface Props {
+	type: string;
+	optional?: boolean;
+}
+
+const { type, optional = false } = Astro.props;
+const { href } = await loadRaw();
+const parts = pythonType(type);
+// A `true` flag is a bool that's False when left out; any other optional param is None.
+const orNone = optional && type !== 'true';
+---
+
+<code class="api-raw-type">{
+	parts.map((part) => {
+		const link = 'tl' in part ? href(part.tl) : undefined;
+		return link ? <a href={link}>{part.text}</a> : part.text;
+	})
+}{orNone && ' | None'}</code>

@@ -1,0 +1,95 @@
+---
+// The raw API's overview: how to call it, then every namespace of functions
+// and types, each linking to its page (src/pages/docs/raw/[...path].astro).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from '@astrojs/starlight/components';
+import { loadRaw, type RawIndex } from '../../../lib/raw';
+
+const { layer, docsLayer, functions, constructors, types, indexes } = await loadRaw();
+const count = (index: RawIndex) =>
+	index.category === 'functions'
+		? `${index.functions.length} functions`
+		: `${index.types.length} types, ${index.types.reduce((n, t) => n + t.constructors.length, 0)} constructors`;
+
+const example = `import random
+
+from oxigram.raw import functions
+
+# Functions take keyword arguments; optional ones can be left out.
+config = await app.invoke(functions.help.GetConfig())
+
+peer = await app.resolve_peer("me")
+await app.invoke(
+    functions.messages.SendMessage(
+        peer=peer,
+        message="Hello from the raw API",
+        random_id=random.getrandbits(63),
+        silent=True,
+    )
+)`;
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Raw API',
+		description: `Every function and type of Telegram's API (layer ${layer}) under oxigram.raw, for what the Client's methods don't cover.`,
+	}}
+	headings={[
+		{ depth: 2, slug: 'calling-it', text: 'Calling it' },
+		{ depth: 2, slug: 'functions', text: 'Functions' },
+		{ depth: 2, slug: 'types', text: 'Types' },
+	]}
+>
+	<p>
+		<code>oxigram.raw</code> is Telegram's API itself: {functions.length} functions and {constructors.length}{' '}
+		constructors of {types.length} types, from schema layer {layer}, the one oxigram is built on. Its classes are
+		generated from the schema when they're first used, with the names Pyrogram's <code>raw</code> has, so code
+		written against <code>pyrogram.raw</code> keeps working (as long as the layers agree).
+	</p>
+
+	<h2 id="calling-it">Calling it</h2>
+	<p>
+		Build a function from <code>oxigram.raw.functions</code> and pass it to{' '}
+		<a href="/docs/client/invoke/"><code>invoke()</code></a>, which returns the raw object Telegram answers with.
+		<a href="/docs/client/resolve_peer/"><code>resolve_peer()</code></a> gives the <code>InputPeer</code> most
+		functions take.
+	</p>
+	<Code code={example} lang="python" />
+	<p>
+		Parameters are keyword arguments, named as in the schema, except <code>self</code>, which is{' '}
+		<code>is_self</code>. The <code>flags</code> fields are computed from whichever optional parameters are set. A
+		<code>bool</code> flag that's left out is <code>False</code>; other optional parameters are <code>None</code>.
+		Every raw object has <code>ID</code>, <code>QUALNAME</code>, <code>write()</code> and <code>to_dict()</code>
+		(see <a href="/docs/api/oxigram/raw/"><code>TLObject</code></a>). Raw updates reach{' '}
+		<a href="/docs/updates/#on_raw_update"><code>on_raw_update</code></a> handlers.
+	</p>
+	<p>
+		The schema has no descriptions. Those here are Telegram's, from its docs for layer {docsLayer} (by way of{' '}
+		<a href="https://github.com/gotd/getdoc">gotd/getdoc</a>), so what's newer than that has none yet.
+	</p>
+
+	{
+		(['functions', 'types'] as const).map((category) => (
+			<>
+				<h2 id={category}>{category === 'functions' ? 'Functions' : 'Types'}</h2>
+				{category === 'types' && <p>Each lists its types, with the constructors that build each under it.</p>}
+				<table class="api-methods">
+					<tbody>
+						{indexes
+							.filter((index) => index.category === category)
+							.map((index) => (
+								<tr>
+									<td>
+										<a href={index.href}>
+											<code>{index.title.slice('raw.'.length)}</code>
+										</a>
+									</td>
+									<td>{count(index)}</td>
+								</tr>
+							))}
+					</tbody>
+				</table>
+			</>
+		))
+	}
+</StarlightPage>

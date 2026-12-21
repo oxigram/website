@@ -119,3 +119,21 @@
 .sl-markdown-content table.api-errors td:nth-child(2) {
 	white-space: nowrap;
 }
+
+/* /docs/raw/: an object's import path, id and type, and an "optional" tag on a parameter */
+.sl-markdown-content .api-raw-meta {
+	color: var(--gray-3);
+	font-size: var(--sl-text-sm);
+}
+.api-raw-optional {
+	margin-inline-start: 0.5rem;
+	color: var(--gray-3);
+	font-size: var(--sl-text-xs);
+}
+/* A parameter's type, with its description under it */
+.sl-markdown-content table.api-raw-params td {
+	vertical-align: top;
+}
+.sl-markdown-content .api-raw-param-doc {
+	margin-block-start: 0.25rem;
+}

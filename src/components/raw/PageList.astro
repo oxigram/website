@@ -1,0 +1,30 @@
+---
+// A list of raw functions, constructors or types, each linking to its page
+// with the first sentence of its description.
+import { summaryHtml, type TlDefinition, type TlType } from '../../lib/raw';
+
+interface Props {
+	pages: (TlDefinition | TlType)[];
+	/** The name each is listed by: its class name, or its title with its namespace. */
+	label: (page: TlDefinition | TlType) => string;
+}
+
+const { pages, label } = Astro.props;
+---
+
+<table class="api-methods">
+	<tbody>
+		{
+			pages.map((page) => (
+				<tr>
+					<td>
+						<a href={page.href}>
+							<code>{label(page)}</code>
+						</a>
+					</td>
+					<td set:html={summaryHtml(page.doc)} />
+				</tr>
+			))
+		}
+	</tbody>
+</table>

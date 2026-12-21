@@ -52,11 +52,24 @@ function apiSource() {
 	} as const;
 }
 
+// oxigram.raw's classes are built at runtime from the TL schema the native
+// core bundles, so they aren't in the dump: /docs/raw/ reads the schema files
+// themselves (src/lib/raw.ts), from the checkout or the release's tag.
+const tlSource = src
+	? { dir: `${src}/../src/tl` }
+	: { url: `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(tag!)}/src/tl` };
+
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://oxigram.dev',
+	// A raw type's page is /docs/raw/base/<name>/; the types are listed by
+	// namespace under /docs/raw/types/.
+	redirects: { '/docs/raw/base': '/docs/raw/#types' },
 	vite: {
-		define: { 'import.meta.env.OXIGRAM_VERSION': JSON.stringify(version) },
+		define: {
+			'import.meta.env.OXIGRAM_VERSION': JSON.stringify(version),
+			'import.meta.env.OXIGRAM_TL': JSON.stringify(tlSource),
+		},
 	},
 	integrations: [
 		// Starlight adds this itself when it's missing; it's here to leave out
@@ -134,6 +147,11 @@ export default defineConfig({
 							label: 'Errors',
 							url: 'https://oxigram.dev/docs/errors.md',
 							description: 'The exceptions oxigram raises, and every RPC error by code',
+						},
+						{
+							label: 'Raw API',
+							url: 'https://oxigram.dev/docs/raw.md',
+							description: "Every function and type of Telegram's TL schema under oxigram.raw, by namespace",
 						},
 					],
 				}),
@@ -251,6 +269,13 @@ export default defineConfig({
 						{ label: 'Filters', link: '/docs/filters/' },
 						{ label: 'Errors', link: '/docs/errors/' },
 					],
+				},
+				{
+					// One index per namespace of the TL schema (src/pages/docs/raw/),
+					// listing each object's page: the route middleware puts them in.
+					label: 'Raw API',
+					collapsed: true,
+					items: [{ label: 'Overview', link: '/docs/raw/' }],
 				},
 			],
 		}),
