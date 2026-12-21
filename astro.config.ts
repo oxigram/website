@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
@@ -26,8 +27,15 @@ async function latestRelease(): Promise<string> {
 	return decodeURIComponent(tag);
 }
 
-async function apiSource() {
-	const src = process.env.OXIGRAM_SRC;
+const src = process.env.OXIGRAM_SRC;
+const tag = src ? undefined : process.env.OXIGRAM_RELEASE || (await latestRelease());
+
+// The version the homepage shows: the release documented, or the checkout's
+// Cargo.toml version (where oxigram keeps it) when documenting OXIGRAM_SRC.
+const version =
+	tag ?? `v${readFileSync(`${src}/../Cargo.toml`, 'utf8').match(/^version\s*=\s*"([^"]+)"/m)?.[1]}`;
+
+function apiSource() {
 	if (src) {
 		return {
 			search: [src],
@@ -36,7 +44,6 @@ async function apiSource() {
 			sourceLink: { host: 'github', repo, ref: 'master', root: `${src}/..` },
 		} as const;
 	}
-	const tag = process.env.OXIGRAM_RELEASE || (await latestRelease());
 	return {
 		source: { url: `https://github.com/${repo}/releases/download/${tag}/oxigram-api.json` },
 		// The dump's relative file paths start at the repository root, where
@@ -48,6 +55,9 @@ async function apiSource() {
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://oxigram.dev',
+	vite: {
+		define: { 'import.meta.env.OXIGRAM_VERSION': JSON.stringify(version) },
+	},
 	integrations: [
 		// Starlight adds this itself when it's missing; it's here to leave out
 		// the generated module pages under /docs/api/, which src/middleware.ts
@@ -134,7 +144,7 @@ export default defineConfig({
 							label: 'API reference',
 							base: 'docs/api/oxigram',
 							docstringStyle: 'google',
-							...(await apiSource()),
+							...apiSource(),
 							members: {
 								exclude: [
 									// The site's own pages (src/pages/docs/) render from this model:
