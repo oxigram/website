@@ -114,6 +114,11 @@ export const typeCategories: TypeCategory[] = [
 		modules: ['boosts', 'giveaway'],
 	},
 	{
+		label: 'Telegram Passport',
+		description: 'The identity documents a user shares with a bot, and the errors to report in them.',
+		modules: ['passport'],
+	},
+	{
 		label: 'Authorization',
 		description: 'What the login flow returns.',
 		modules: ['sent_code'],

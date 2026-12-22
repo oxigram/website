@@ -182,6 +182,8 @@ export const methodCategories: MethodCategory[] = [
 			'set_chat_description',
 			'set_chat_photo',
 			'delete_chat_photo',
+			'set_chat_sticker_set',
+			'delete_chat_sticker_set',
 			'update_chat_color',
 			'set_chat_emoji_status',
 			'set_chat_permissions',
@@ -249,6 +251,7 @@ export const methodCategories: MethodCategory[] = [
 			'unhide_general_forum_topic',
 			'get_forum_topics',
 			'get_forum_topics_by_id',
+			'get_forum_topic_icon_stickers',
 		],
 	},
 	{
@@ -351,7 +354,7 @@ export const methodCategories: MethodCategory[] = [
 	},
 	{
 		label: 'Bots',
-		description: 'Answer callback, inline and guest queries, configure commands, menu buttons and games, and verify users and chats.',
+		description: 'Answer callback, inline and guest queries, configure commands, menu buttons and games, verify users and chats, and report errors in Passport data.',
 		methods: [
 			'answer_callback_query',
 			'answer_inline_query',
@@ -377,6 +380,7 @@ export const methodCategories: MethodCategory[] = [
 			'remove_user_verification',
 			'remove_chat_verification',
 			'set_user_emoji_status',
+			'set_passport_data_errors',
 		],
 	},
 	{
