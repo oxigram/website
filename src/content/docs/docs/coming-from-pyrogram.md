@@ -32,7 +32,13 @@ replacing the package name in its imports:
 + from oxigram.types import Message
 ```
 
-Nothing else changes. The class names, method signatures and handler decorators are the same.
+The class names, method signatures and handler decorators are the same. Two things change:
+
+- The client starts seeing what's [new in oxigram](/docs/new-in-oxigram/), such as new kinds of
+  messages.
+- Text formatting goes past Pyrogram's. Lines that start with `> ` become quotes in Markdown, and
+  `message.text.html` escapes all of the text, so send it with `ParseMode.HTML`. See
+  [Known divergences](/docs/divergences/#formatting) for the full list.
 
 ## The compatibility packages are frozen
 

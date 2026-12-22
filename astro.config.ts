@@ -221,7 +221,12 @@ export default defineConfig({
 					items: [
 						{ label: 'Getting started', slug: 'docs' },
 						{ label: 'Coming from Pyrogram', slug: 'docs/coming-from-pyrogram' },
+						{ label: 'Signing in and running', slug: 'docs/running' },
 						{ label: 'Handlers and filters', slug: 'docs/handlers' },
+						{ label: 'Text formatting', slug: 'docs/formatting' },
+						{ label: 'Keyboards and buttons', slug: 'docs/keyboards' },
+						{ label: 'Files and media', slug: 'docs/media' },
+						{ label: 'Errors and flood waits', slug: 'docs/handling-errors' },
 						{ label: 'New in oxigram', slug: 'docs/new-in-oxigram' },
 						{ label: 'Known divergences', slug: 'docs/divergences' },
 					],

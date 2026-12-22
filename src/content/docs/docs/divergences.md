@@ -17,4 +17,20 @@ oxigram aims to behave exactly like Pyrogram 2.0.106. These are the places where
 | `.html` of crossing entities (`<b>ab<i>c</b>d</i>`) is written tag by tag | Pyrogram's output for them is mangled, and Telegram doesn't send crossing entities |
 | `pyrogram.raw` is schema layer 237, not 158 | The raw API is the layer oxigram is built on |
 
+## Formatting
+
+The `pyrogram` and `hydrogram` packages parse and write formatting as Pyrogram did. Clients created
+from `oxigram` differ where Pyrogram loses text, and read more syntax (see
+[Text formatting](/docs/formatting/)):
+
+| | Pyrogram | oxigram |
+|---|---|---|
+| A code block on one line (```` ```x``` ````) | The text is taken as the language and lost | Code with no language |
+| A URL with parentheses in a Markdown link | Ends at the first `)` | Kept whole when they're balanced |
+| Markdown in a link's text (`[a **b**](url)`) | Sent as typed | Formatted |
+| Markdown lines that start with `> ` or `**> ` | Sent as typed | A quote, or an expandable one |
+| `&amp;lt;` in HTML | Unescaped twice, to `<` | Unescaped once, to `&lt;` |
+| `.html` of a received text | Escapes only the text from the first entity to the last | Escapes all of the text, and URLs |
+| `.markdown` of a quote | Written as a code block | Written as `> ` lines |
+
 Found another one? [Open an issue](https://github.com/oxigram/oxigram/issues).

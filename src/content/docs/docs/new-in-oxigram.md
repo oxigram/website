@@ -17,7 +17,9 @@ Every method below has a page under [Client](/docs/client/), and every type one 
 
 **Forum topics.** `create_forum_topic`, `edit_forum_topic`, `close_forum_topic` /
 `reopen_forum_topic`, `delete_forum_topic`, `hide_general_forum_topic` /
-`unhide_general_forum_topic`, `get_forum_topics` and `get_forum_topics_by_id`. `Chat.is_forum`,
+`unhide_general_forum_topic`, `get_forum_topics` and `get_forum_topics_by_id`.
+`get_forum_topic_icon_stickers` lists the custom emoji any topic can have as its icon, and
+`unpin_all_chat_messages` can unpin in a single topic. `Chat.is_forum`,
 `Message.message_thread_id` and `is_topic_message` describe where a message is, and the topic
 service messages (`forum_topic_created`, …) have filters.
 
@@ -37,9 +39,13 @@ in one request.
 message in private chats, and so do `forward_messages` and `copy_message`. Received messages carry
 `Message.effect_id`.
 
-**Formatting.** Expandable blockquotes (`<blockquote expandable>`) and date entities
-(`<tg-time unix=… format=…>`, or Markdown's `![text](tg://time?unix=…&format=…)`). Both read back
-through `.html` and `.markdown`. TON addresses arrive as `TON_ADDRESS` entities.
+**Formatting.** Quotes in Markdown (lines that start with `> `), expandable quotes (`**> `, or
+`<blockquote expandable>`) and dates (`![text](tg://time?unix=…&format=…)`, or
+`<tg-time unix=… format=…>`). HTML also takes the Bot API's `<tg-spoiler>`,
+`<span class="tg-spoiler">`, `<ins>`, `<tg-emoji emoji-id=…>` and
+`<pre><code class="language-…">`. All of them read back through `.html`, and `.html` of a received
+message always gives the same text back. TON addresses arrive as `TON_ADDRESS` entities. See
+[Text formatting](/docs/formatting/).
 
 **Link previews.** `link_preview_options` (`LinkPreviewOptions`: no preview, another URL, small or
 large media, above the text) on `send_message` and the text edits, and
@@ -142,6 +148,9 @@ lists the backdrops a share theme may use. A bot's `User` says what it can do (`
 **Colors and usernames.** `update_chat_color` changes a channel's or supergroup's name and profile
 colors, and `set_chat_emoji_status` a channel's emoji status. `toggle_username` and
 `reorder_usernames` work on channels and supergroups as on your own account.
+
+**Sticker sets.** `set_chat_sticker_set` and `delete_chat_sticker_set` choose the sticker set of a
+supergroup.
 
 **Reactions.** `send_reaction` and `Message.react` take a custom emoji id or a list of reactions,
 and `add_to_recent`. `get_available_reactions` lists the emoji reactions Telegram offers.
@@ -253,6 +262,14 @@ prepare a message or a button for a Mini App user. `answer_inline_query` and `In
 take `button` (`InlineQueryResultsButton`), which opens a Web App or a private chat with the bot
 above the results.
 
+**Inline results.** `InlineQueryResultGame` sends a game, and any result can send a location, venue
+or contact in place of its own content, with `InputLocationMessageContent`,
+`InputVenueMessageContent` and `InputContactMessageContent`.
+
+**Telegram Passport.** The documents a user shares with the bot arrive, encrypted, as
+`Message.passport_data` (`filters.passport_data`). `set_passport_data_errors` tells the user what is
+wrong with them.
+
 **Inviting users.** `invite_users_to_bot` lets a bot's owner invite users to the private chat with
 the bot, which then gets a `write_access_allowed` service message naming the inviter.
 
@@ -346,9 +363,10 @@ channel on someone else's.
 ## Stories
 
 **Posting and managing.** `send_story` (photo or video, with `StoryPrivacy`, period and pinning),
-`edit_story`, `delete_stories`, `pin_stories` / `unpin_stories`, `get_stories`,
-`get_chat_stories`, `get_pinned_stories`, `get_stories_archive`, `read_stories` and
-`export_story_link`. `Story` has bound methods (`delete`, `edit`, `pin`, `download`, …).
+`edit_story`, `delete_stories`, `pin_stories` / `unpin_stories`, `pin_stories_to_top`, `get_stories`,
+`get_chat_stories`, `get_pinned_stories`, `get_stories_archive`, `get_stories_max_ids`,
+`read_stories` and `export_story_link`. `get_chats_to_send_stories` lists the chats you can post in,
+and `can_send_story` says how many more you may post. `Story` has bound methods (`delete`, `edit`, `pin`, `download`, …).
 
 **Content.** Clickable areas (locations, venues, suggested reactions, channel posts, links, weather
 and gifts), music, `repost_story` and `forward_story`.
@@ -356,8 +374,12 @@ and gifts), music, `repost_story` and `forward_story`.
 **Interactions.** `send_story_reaction`, `get_story_viewers`, `get_story_reactions`,
 `get_stories_views`, `increment_story_views` and `report_stories`.
 
-**The story list.** `get_all_stories`, hiding and showing stories per chat or for everyone,
-`activate_stealth_mode`, `search_stories` by hashtag or cashtag, and story albums.
+**The story list.** `get_all_stories`, `hide_chat_stories` / `show_chat_stories` for one chat,
+`hide_all_stories` / `show_all_stories` for the whole list, `activate_stealth_mode`, and
+`search_stories` by hashtag or cashtag.
+
+**Albums.** `get_story_albums`, `get_album_stories`, `create_story_album`, `edit_story_album`,
+`delete_story_album` and `reorder_story_albums`.
 
 **Updates**, for user accounts: `@app.on_story`, `@app.on_stories_read`,
 `@app.on_story_reaction` and `@app.on_stealth_mode`.
